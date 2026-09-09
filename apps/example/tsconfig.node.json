@@ -1,17 +1,7 @@
 {
-  "extends": "@unocss-box-component/tsconfig/tsconfig.composite.json",
+  "extends": "@internal/tsconfig/node",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "types": ["node"],
-    "lib": ["ES2022"]
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
   },
-  "include": [
-    "vite.config.ts",
-    ".storybook/main.ts",
-  ],
-  "references": [
-    {
-      "path": "./tsconfig.app.json"
-    }
-  ]
+  "include": ["vite.config.ts", "uno.config.ts"]
 }

@@ -18,16 +18,16 @@ attribute values.
 
 ## Differences with [attributify-preset](https://unocss.dev/presets/attributify)
 
- - You can use spaces in attribute values
- - You can specify certain components to extract attributes from
- - It generates classes, not attribute selectors
+- You can use spaces in attribute values
+- You can specify certain components to extract attributes from
+- It generates classes, not attribute selectors
 
 ## Repo description
 
- - `unocss` specific code, including `theme`, `config`, `extractor` and other utilities lives in the `unocss` directory
- - components live in the `components` directory
- - all components inherit from the general `UnocssComponent`
- - code is almost fully covered with tests
+- `unocss` specific code, including `theme`, `config`, `extractor` and other utilities lives in the `unocss` directory
+- components live in the `components` directory
+- all components inherit from the general `UnocssComponent`
+- code is almost fully covered with tests
 
 ## For everyone
 

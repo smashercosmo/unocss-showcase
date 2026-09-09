@@ -1,20 +1,52 @@
 packages:
-  - .changesets
-  - packages/*
   - apps/*
+  - internal/*
+  - experimental/*
+  - packages/*
 
 allowBuilds:
   esbuild: true
+  node: true
 
 catalogs:
+  ui:
+    react: 19.2.8
+    react-aria: 3.52.1
+    react-dom: 19.2.8
   dev:
-    vite: 8.1.3
-    vitest: 4.1.9
-    "@vitejs/plugin-react": 6.0.3
-    tsdown: 0.22.3
-    typescript: 6.0.3
+    vite: 8.2.2
+    "@vitejs/plugin-react": 6.1.1
+    tsdown: 0.23.0
+    "@babel/core": 8.0.1
+    "@rolldown/plugin-babel": 0.2.3
+    "babel-plugin-react-compiler": 1.0.0
+    actions-up: 1.19.0
+    oxfmt: 0.66.0
+    turbo: 2.10.12
+  test:
+    "@vitest/coverage-istanbul": 5.0.0
+    "@vitest/coverage-v8": 5.0.0
+    vitest: 5.0.0
+  css:
+    "@unocss/core": 66.10.0
+    "@unocss/preset-attributify": ^66.10.0
+    "@unocss/preset-mini": 66.10.0
+    "@unocss/runtime": 66.10.0
+    "postcss": 8.5.28
+    "unocss": 66.10.0
   types:
-    "@types/node": 24.0.0
-  tools:
-    actions-up: 1.14.3
-    turbo: 2.10.0
+    "@types/node": 26.4.1
+    "@types/babel__core": 7.20.5
+    "@types/react": 19.2.18
+    "@types/react-dom": 19.2.7
+    type-fest: 5.9.0
+  storybook:
+    storybook: 10.6.0
+    "@storybook/react-vite": 10.6.0
+    "@storybook/addon-a11y": 10.6.0
+    "@storybook/addon-docs": 10.6.0
+    '@whitespace/storybook-addon-html': ^9.0.0
+
+patchedDependencies:
+  '@unocss/runtime': patches/@unocss__runtime.patch
+  '@whitespace/storybook-addon-html': patches/@whitespace__storybook-addon-html.patch

@@ -1,19 +1,15 @@
-// This file has been automatically migrated to valid ESM format by Storybook.
 import { defineMain } from "@storybook/react-vite/node";
-import { dirname, resolve } from "path";
-import { fileURLToPath } from "url";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineMain({
-  stories: [resolve(__dirname, "..", "./**/*.stories.tsx")],
-  addons: ["@storybook/addon-docs"],
-  framework: {
-    name: "@storybook/react-vite",
-    options: {},
-  },
+  staticDirs: [{ from: "../node_modules/@unocss/runtime", to: "/unocss-runtime" }],
+  stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-docs", "@whitespace/storybook-addon-html"],
+  framework: "@storybook/react-vite",
   features: {
+    sidebarOnboardingChecklist: false,
+    experimentalDocgenServer: true,
     experimentalReactComponentMeta: true,
-    experimentalCodeExamples: true,
+    changeDetection: true,
+    componentsManifest: true,
   },
 });

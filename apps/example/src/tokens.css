@@ -124,53 +124,16 @@
     --space__3xl: 2.5rem; /* 40px */
     --space__4xl: 3rem; /* 48px */
     --space__5xl: 4rem; /* 64px */
+    --space__6xl: 8rem; /* 64px */
+    --space__7xl: 16rem; /* 64px */
 
-    /* Font family */
-    --font-family__primary: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-family__decorative: "Proto Grotesk", sans-serif;
-
-    /* Font sizes */
-    --font-size__xs: 0.625rem; /* 10px */
-    --font-size__sm: 0.75rem; /* 12px */
-    --font-size__md: 0.875rem; /* 14px */
-    --font-size__lg: 1rem; /* 16px */
-    --font-size__xl: 1.25rem; /* 20px */
-    --font-size__2xl: 1.5rem; /* 24px */
-    --font-size__3xl: 2rem; /* 32px */
-
-    /* line-heights */
-    --line-height__none: 1;
-    --line-height__3xs: 0.75rem; /* 12px */
-    --line-height__2xs: 0.875rem; /* 14px */
-    --line-height__xs: 1.125rem; /* 18px */
-    --line-height__sm: 1.25rem; /* 20px */
-    --line-height__md: 1.375rem; /* 22px */
-    --line-height__lg: 1.5rem; /* 24px */
-    --line-height__xl: 1.75rem; /* 28px */
-    --line-height__2xl: 2rem; /* 32px */
-    --line-height__3xl: 2.25rem; /* 36px */
-
-    /* Font weights */
-    --font-weight__light: 300;
-    --font-weight__regular: 400;
-    --font-weight__medium: 500;
-    --font-weight__bold: 700;
-
-    /* Border radii */
-    --border-radius__xs: 0.1875rem; /* 3px  */
-    --border-radius__sm: 0.25rem; /* 4px  */
-    --border-radius__md: 0.375rem; /* 6px  */
-    --border-radius__lg: 0.5rem; /* 8px  */
-    --border-radius__xl: 0.75rem; /* 12px */
-    --border-radius__2xl: 1rem; /* 16px */ /** in Figma 16px is XL */
-    --border-radius__full: 9999rem;
 
     /* Breakpoints */
-    --breakpoint__xs: 20rem;
-    --breakpoint__sm: 34rem;
-    --breakpoint__md: 48rem;
-    --breakpoint__lg: 63.25rem;
-    --breakpoint__xl: 80rem;
-    --breakpoint__2xl: 87.5rem;
+    --breakpoints__xs: 20rem;
+    --breakpoints__sm: 34rem;
+    --breakpoints__md: 48rem;
+    --breakpoints__lg: 63.25rem;
+    --breakpoints__xl: 80rem;
+    --breakpoints__2xl: 87.5rem;
   }
 }

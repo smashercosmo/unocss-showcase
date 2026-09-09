@@ -1,0 +1,18 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 95f705ed0a6168111f07374ed57ccb121f370890..05d09a4b0cd1cd60833c9f07ca3069f7f6ce1899 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -21,11 +21,11 @@ interface RuntimeObserverConfig {
+    */
+   attributeFilter?: Array<string>;
+ }
+-interface RuntimeOptions {
++interface RuntimeOptions<Theme extends ojbect = object> {
+   /**
+    * Default config of UnoCSS
+    */
+-  defaults?: UserConfigDefaults;
++  defaults?: UserConfigDefaults<HTML>;
+   /**
+    * Enable css property auto prefixer
+    * @default false

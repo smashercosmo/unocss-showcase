@@ -1,57 +1,53 @@
 {
-  "name": "root",
+  "name": "unocss-box-component",
   "version": "0.1.0",
   "private": true,
   "description": "PostCSS plugin that makes it easier to write responsive styles",
-  "scripts": {
-    "build": "turbo build --filter=!root",
-    "dev": "turbo dev --filter=!root",
-    "test": "turbo test --filter=!root",
-    "clean": "turbo clean --filter=!root && rm -rf node_modules && rm -rf .turbo",
-    "test:project": "f() { vitest run --project=\"$1\"; }; f",
-    "ci:version": "changeset version && pnpm ci",
-    "actions:update": "actions-up",
-    "cleanup": "rm -rf node_modules .turbo pnpm-lock.json && pnpm -r exec rm -rf .turbo node_modules dist ./**/*.d.ts"
-  },
   "keywords": [
     "postcss",
     "postcss-plugin"
   ],
-  "author": "Vladislav Shkodin <smashercosmo@gmail.com>",
-  "license": "MIT",
+  "homepage": "https://github.com/smashercosmo/postcss-responsive-hints#readme",
   "bugs": {
     "url": "https://github.com/smashercosmo/postcss-responsive-hints/issues"
   },
-  "homepage": "https://github.com/smashercosmo/postcss-responsive-hints#readme",
-  "peerDependencies": {
-    "postcss": ">=8"
+  "license": "MIT",
+  "author": "Vladislav Shkodin <smashercosmo@gmail.com>",
+  "type": "module",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "test": "turbo test",
+    "report:generate": "turbo test && turbo report:generate",
+    "report:view": "turbo test && turbo report:view",
+    "typecheck": "turbo typecheck",
+    "format": "oxfmt",
+    "cleanup": "rm -rf .turbo && pnpm -r exec rm -rf .turbo dist && pnpm clean",
+    "update:actions": "actions-up",
+    "update:deps": "pnpm up -r --latest --interactive --include-github-actions"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.0",
-    "@unocss-box-component/tsconfig": "workspace:*",
-    "@unocss-box-component/vitest": "workspace:*",
-    "@pshevche/act-test-runner": "^1.0.2",
-    "@types/node": "catalog:types",
-    "actions-up": "catalog:tools",
+    "@internal/tsconfig": "workspace:*",
+    "@internal/vitest": "workspace:*",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "@vitest/coverage-v8": "catalog:test",
+    "actions-up": "catalog:dev",
+    "oxfmt": "catalog:dev",
     "tsdown": "catalog:dev",
-    "turbo": "catalog:tools",
-    "typescript": "catalog:dev",
-    "vite": "catalog:dev",
-    "vitest": "catalog:dev"
+    "turbo": "catalog:dev",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "catalog:test"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.8.0",
-      "onFail": "warn"
+      "version": "v12.3.4",
+      "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": ">=24.0.0"
+      "version": "^24.0.0 || >=26.0.0",
+      "onFail": "download"
     }
-  },
-  "packageManager": "pnpm@11.8.0",
-  "engines": {
-    "node": ">=24.0.0"
   }
 }

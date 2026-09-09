@@ -1,0 +1,21 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 8374187c61ccd15e433e7eea9d0973dd518d5c3f..8e6163c94ff265b10d188a994c3c4d8e64197673 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1,5 +1,12 @@
+-import * as storybook_internal_csf from 'storybook/internal/csf';
++interface AddonHTMLParameters {
++  html?: {
++    transform?: ((code: string) => string) | undefined
++  };
++}
++interface AddonHtmlTypes {
++  parameters: AddonHTMLParameters;
++}
+ 
+-declare const _default: () => storybook_internal_csf.PreviewAddon<storybook_internal_csf.AddonTypes>;
+-
+-export { _default as default };
++declare function _default(): import("storybook/internal/csf").PreviewAddon<AddonHtmlTypes>;
++//#endregion
++export { type AddonHtmlTypes, _default as default };

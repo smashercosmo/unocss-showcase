@@ -1,46 +1,64 @@
 {
-  "name": "@unocss-box-component/example",
-  "type": "module",
+  "name": "@apps/example",
   "version": "0.0.0",
-  "sideEffects": false,
+  "private": true,
   "files": [
     "dist"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/smashercosmo/unocss-box-component.git",
-    "directory": "apps/example"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist"
-  },
-  "devDependencies": {
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@unocss-box-component/css-variables-to-theme-object-vite-plugin": "workspace:*",
-    "@unocss-box-component/tsconfig": "workspace:*",
-    "@unocss-box-component/tsdown": "workspace:*",
-    "@vitejs/plugin-react": "catalog:dev",
-    "csstype": "^3.2.3",
-    "postcss": "^8.5.16",
-    "unocss-box-component-vite-plugin": "workspace:*"
-  },
-  "peerDependencies": {
-    "postcss": ">=8"
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#*": [
+      "./*.ts",
+      "./*.tsx",
+      "./*.js",
+      "./*.jsx"
+    ],
+    "#components/*": [
+      "./src/components/*/index.ts",
+      "./src/components/*/index.tsx",
+      "./src/components/*/index.js",
+      "./src/components/*/index.jsx"
+    ]
   },
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "storybook": "storybook dev -p 6006"
+  },
   "dependencies": {
-    "@storybook/addon-docs": "^10.4.6",
-    "@storybook/react-vite": "^10.4.6",
-    "react": "^19.2.7",
-    "react-aria": "^3.50.0",
-    "react-dom": "^19.2.7",
-    "storybook": "^10.4.6"
+    "@unocss-box-component/create": "workspace:*",
+    "@unocss-box-component/utils": "workspace:*",
+    "react": "catalog:ui",
+    "react-aria": "catalog:ui",
+    "react-dom": "catalog:ui"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:dev",
+    "@internal/tsconfig": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:dev",
+    "@storybook/addon-a11y": "catalog:storybook",
+    "@storybook/addon-docs": "catalog:storybook",
+    "@storybook/react-vite": "catalog:storybook",
+    "@types/babel__core": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "@unocss-box-component/preset": "workspace:*",
+    "@unocss-box-component/types": "workspace:*",
+    "@unocss/runtime": "catalog:css",
+    "@vitejs/plugin-react": "catalog:dev",
+    "@whitespace/storybook-addon-html": "catalog:storybook",
+    "babel-plugin-react-compiler": "catalog:dev",
+    "css-variables-to-theme-object-vite-plugin": "workspace:*",
+    "storybook": "catalog:storybook",
+    "type-fest": "catalog:types",
+    "unocss": "catalog:css",
+    "vite": "catalog:dev"
   }
 }

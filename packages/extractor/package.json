@@ -1,0 +1,32 @@
+{
+  "name": "@unocss-box-component/extractor",
+  "version": "0.0.0",
+  "author": "smashercosmo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smashercosmo/unocss-box-component.git",
+    "directory": "packages/extractor"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@internal/tsconfig": "workspace:*",
+    "@internal/vitest": "workspace:*",
+    "@unocss/core": "catalog:css"
+  },
+  "peerDependencies": {
+    "@unocss/core": ">=66.0.0"
+  }
+}

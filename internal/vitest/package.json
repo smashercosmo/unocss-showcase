@@ -1,0 +1,21 @@
+{
+  "name": "@internal/vitest",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./configs/*": "./src/configs/*.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "merge-blob-reports": "node src/scripts/merge-blob-reports.ts",
+    "report:generate": "vitest run --merge-reports coverage/merged-blob --passWithNoTests --coverage --coverage.provider=istanbul --coverage.reporter=html --coverage.reporter=text --coverage.reportsDirectory=coverage/report",
+    "report:view": "open coverage/report/index.html"
+  },
+  "dependencies": {
+    "@vitest/coverage-istanbul": "catalog:test"
+  },
+  "devDependencies": {
+    "@internal/tsconfig": "workspace:*"
+  }
+}

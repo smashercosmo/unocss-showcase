@@ -1,0 +1,4 @@
+{
+  "extends": "@internal/tsconfig/node",
+  "include": ["./src"]
+}
