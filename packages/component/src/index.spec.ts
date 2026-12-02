@@ -28,3 +28,19 @@ it("should generate correct class names for shortcuts", () => {
     `"<div class="grid-template-areas__&quot;header-header&quot;-&quot;content-content&quot;-&quot;footer-footer&quot; grid-area__header grid-template-columns__200px-1fr-200px grid-template-rows__100px-50px grid-auto-rows__auto">Hello</div>"`,
   );
 });
+
+it("should style the child with asChild, keeping the child's own props", () => {
+  const props = {
+    asChild: true as const,
+    area: "header",
+    "data-source": "box",
+    children: createElement(
+      "button",
+      { className: "btn", "data-source": "child" },
+      "Click",
+    ),
+  };
+  expect(renderToStaticMarkup(createElement(Box, props))).toBe(
+    `<button class="btn grid-area__header" data-source="child">Click</button>`,
+  );
+});

@@ -4,24 +4,24 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.stories.tsx"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
     },
     "build:storybook": {},
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
     },
     // https://turborepo.dev/docs/guides/tools/typescript#linting-your-codebase
     "transit": {
-      "dependsOn": ["^transit"]
+      "dependsOn": ["^transit"],
     },
     "typecheck": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
     },
     "test": {
       "dependsOn": ["transit"],
-      "outputs": ["coverage/blob/**"]
-    }
-  }
+      "outputs": ["coverage/blob/**"],
+    },
+  },
 }

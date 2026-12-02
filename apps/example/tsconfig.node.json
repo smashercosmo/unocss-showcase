@@ -1,7 +1,7 @@
 {
-  "extends": "@internal/tsconfig/node",
+  "extends": "@smashercosmo/configs/ts/node",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
   },
   "include": ["vite.config.ts", "uno.config.ts"]
 }

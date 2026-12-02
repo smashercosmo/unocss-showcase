@@ -26,7 +26,6 @@
     "@unocss-box-component/utils": "workspace:*"
   },
   "devDependencies": {
-    "@internal/tsconfig": "workspace:*",
     "@internal/vitest": "workspace:*",
     "@unocss-box-component/defaults": "workspace:*",
     "@unocss-box-component/types": "workspace:*",

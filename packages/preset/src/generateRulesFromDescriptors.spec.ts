@@ -15,8 +15,8 @@ describe("generateRulesFromDescriptors", () => {
         properties: [property],
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
-      matcher(`${property}__none`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) => matcher(`${property}__none`.match(regex)!, context),
     );
     expect(result).toMatchInlineSnapshot(`
       [
@@ -35,8 +35,14 @@ describe("generateRulesFromDescriptors", () => {
         properties: [property1, property2],
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher], index) =>
-      matcher(`${descriptors.someDescriptor.properties[index]}__center`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher], index) =>
+        matcher(
+          `${descriptors.someDescriptor.properties[index]}__center`.match(
+            regex,
+          )!,
+          context,
+        ),
     );
     expect(result).toMatchInlineSnapshot(`
       [
@@ -58,13 +64,15 @@ describe("generateRulesFromDescriptors", () => {
         properties: [property1, { name: property2 }],
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher], index) => {
-      const property =
-        typeof descriptors.someDescriptor.properties[index] === "object"
-          ? descriptors.someDescriptor.properties[index]?.name
-          : descriptors.someDescriptor.properties[index];
-      return matcher(`${property}__center`.match(regex)!, context);
-    });
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher], index) => {
+        const property =
+          typeof descriptors.someDescriptor.properties[index] === "object"
+            ? descriptors.someDescriptor.properties[index]?.name
+            : descriptors.someDescriptor.properties[index];
+        return matcher(`${property}__center`.match(regex)!, context);
+      },
+    );
     expect(result).toMatchInlineSnapshot(`
       [
         {
@@ -85,11 +93,13 @@ describe("generateRulesFromDescriptors", () => {
         properties: [{ name: property, shortcut }],
       },
     };
-    const result1 = generateRulesFromDescriptors(descriptors).map(([regex, matcher], index) =>
-      matcher(`${descriptors.someDescriptor.properties[index].name}__center`.match(regex)!, context),
+    const result1 = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) =>
+        matcher(`${property}__center`.match(regex)!, context),
     );
-    const result2 = generateRulesFromDescriptors(descriptors).map(([regex, matcher], index) =>
-      matcher(`${descriptors.someDescriptor.properties[index].shortcut}__center`.match(regex)!, context),
+    const result2 = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) =>
+        matcher(`${shortcut}__center`.match(regex)!, context),
     );
     expect(result1).toMatchInlineSnapshot(`
       [
@@ -115,8 +125,8 @@ describe("generateRulesFromDescriptors", () => {
         isUnitlessNumberAShortcutForPixelValue: true,
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
-      matcher(`${property}__1`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) => matcher(`${property}__1`.match(regex)!, context),
     );
     expect(result).toMatchInlineSnapshot(`
       [
@@ -135,8 +145,9 @@ describe("generateRulesFromDescriptors", () => {
         token: "color" as const,
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
-      matcher(`${property}__success-main`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) =>
+        matcher(`${property}__success-main`.match(regex)!, context),
     );
     expect(result).toMatchInlineSnapshot(`
       [
@@ -156,8 +167,9 @@ describe("generateRulesFromDescriptors", () => {
         values: ["currentColor"],
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
-      matcher(`${property}__currentColor`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) =>
+        matcher(`${property}__currentColor`.match(regex)!, context),
     );
     expect(result).toMatchInlineSnapshot(`
       [
@@ -175,8 +187,9 @@ describe("generateRulesFromDescriptors", () => {
         properties: [{ name: property, fallback: "overflowY" }],
       },
     };
-    const result = generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
-      matcher(`${property}__hidden`.match(regex)!, context),
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) =>
+        matcher(`${property}__hidden`.match(regex)!, context),
     );
     expect(result).toMatchInlineSnapshot(`
       [

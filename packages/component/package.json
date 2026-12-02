@@ -22,11 +22,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@unocss-box-component/utils": "workspace:*",
-    "react-aria": "catalog:ui"
+    "@unocss-box-component/utils": "workspace:*"
   },
   "devDependencies": {
-    "@internal/tsconfig": "workspace:*",
     "@internal/vitest": "workspace:*",
     "@unocss-box-component/defaults": "workspace:*",
     "@unocss-box-component/types": "workspace:*",
@@ -42,7 +40,11 @@
     "react-dom": ">=19"
   },
   "peerDependenciesMeta": {
-    "@types/react": { "optional": true },
-    "@types/react-dom": { "optional": true }
+    "@types/react": {
+      "optional": true
+    },
+    "@types/react-dom": {
+      "optional": true
+    }
   }
 }

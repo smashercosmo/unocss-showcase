@@ -126,7 +126,10 @@ export const theme = {
     "4xl": "3rem",
     "5xl": "4rem",
   },
-  fontFamily: { primary: '"Helvetica Neue", Helvetica, Arial, sans-serif', decorative: '"Proto Grotesk", sans-serif' },
+  fontFamily: {
+    primary: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+    decorative: '"Proto Grotesk", sans-serif',
+  },
   fontSize: {
     xs: "0.625rem",
     sm: "0.75rem",
@@ -158,5 +161,12 @@ export const theme = {
     "2xl": "1rem",
     full: "9999rem",
   },
-  breakpoints: { xs: "20em", sm: "34em", md: "48em", lg: "63.25em", xl: "80em", "2xl": "87.5em" },
+  breakpoints: {
+    xs: "20em",
+    sm: "34em",
+    md: "48em",
+    lg: "63.25em",
+    xl: "80em",
+    "2xl": "87.5em",
+  },
 } satisfies GenericTheme;

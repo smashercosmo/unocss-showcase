@@ -4,11 +4,11 @@ import { Box } from "#components/Box";
 const meta = preview.meta({
   title: "Layout/Box",
   component: Box,
+  parameters: {
+    controls: { exclude: ["ref"] },
+  },
   argTypes: {
     children: {
-      table: { disable: true },
-    },
-    ref: {
       table: { disable: true },
     },
     asChild: {

@@ -19,7 +19,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { mergeProps } from "react-aria";
 
 type Props = {
   asChild?: false;
@@ -27,7 +26,10 @@ type Props = {
   children?: ReactNode;
 };
 
-type AsChildProps<TChildrenRef extends RefObject<HTMLElement | null> = RefObject<HTMLDivElement | null>> = {
+type AsChildProps<
+  TChildrenRef extends RefObject<HTMLElement | null> =
+    RefObject<HTMLDivElement | null>,
+> = {
   asChild: true;
   children: ReactElement<{
     className?: string;
@@ -39,10 +41,13 @@ type AsChildProps<TChildrenRef extends RefObject<HTMLElement | null> = RefObject
 
 export type PolymorphicProps<
   OwnProps extends object,
-  TChildrenRef extends RefObject<HTMLElement | null> = RefObject<HTMLDivElement | null>,
+  TChildrenRef extends RefObject<HTMLElement | null> =
+    RefObject<HTMLDivElement | null>,
 > = (Props | AsChildProps<TChildrenRef>) & OwnProps;
 
-function toTypedEntries<K extends string, V>(obj?: Partial<Record<K, V>>): Array<[K, V]> {
+function toTypedEntries<K extends string, V>(
+  obj?: Partial<Record<K, V>>,
+): Array<[K, V]> {
   if (!obj) return [];
   return Object.entries(obj) as Array<[K, V]>;
 }
@@ -55,9 +60,13 @@ function findDescriptorByPropertyName<Theme extends GenericTheme>({
   descriptors: Record<string, Descriptor<Theme>>;
 }): Descriptor<Theme> | undefined {
   return Object.values(descriptors).find(({ properties }) => {
-    return properties.some(property => {
-      const { name } = typeof property === "string" ? { name: property } : property;
-      const shortcut = typeof property === "object" && "shortcut" in property ? property.shortcut : undefined;
+    return properties.some((property) => {
+      const { name } =
+        typeof property === "string" ? { name: property } : property;
+      const shortcut =
+        typeof property === "object" && "shortcut" in property
+          ? property.shortcut
+          : undefined;
       return propertyName === name || propertyName === shortcut;
     });
   });
@@ -81,7 +90,12 @@ function getPropertyValueFromDescriptor<Theme extends GenericTheme>({
 
 function buildStylesAndFilterProps<
   TTheme extends GenericTheme,
-  TProps extends PropsWithChildren<{ ref?: RefObject<HTMLDivElement | null> } & Record<string, unknown>>,
+  TProps extends PropsWithChildren<
+    { ref?: RefObject<HTMLDivElement | null> | undefined } & Record<
+      string,
+      unknown
+    >
+  >,
 >({
   props,
   theme,
@@ -95,7 +109,9 @@ function buildStylesAndFilterProps<
 }) {
   const classNames: string[] = [];
   const restProps: Record<string, unknown> = {};
-  const breakpointKeysSet = new Set<unknown>(Object.keys(theme.breakpoint ?? {}));
+  const breakpointKeysSet = new Set<unknown>(
+    Object.keys(theme.breakpoints ?? {}),
+  );
 
   for (const [key, value] of toTypedEntries(props)) {
     if (value === undefined) continue;
@@ -109,28 +125,39 @@ function buildStylesAndFilterProps<
 
     if (isResponsive) {
       const [breakpoint, prop] = key.split(":");
-      const descriptor = findDescriptorByPropertyName({ propertyName: prop, descriptors });
+      if (!breakpoint || !prop) continue;
+      const descriptor = findDescriptorByPropertyName({
+        propertyName: prop,
+        descriptors,
+      });
       if (!descriptor) continue;
       if (!breakpointKeysSet.has(breakpoint)) continue;
       classNames.push(
         generateKebabCasedClassName({
           propertyShortcutToNameMap,
-          selector: `.${breakpoint}:${propertyShortcutToNameMap[prop] ?? prop}__${getPropertyValueFromDescriptor({
-            descriptor,
-            value,
-          })}`,
+          selector: `.${breakpoint}:${propertyShortcutToNameMap[prop] ?? prop}__${getPropertyValueFromDescriptor(
+            {
+              descriptor,
+              value,
+            },
+          )}`,
         }),
       );
     } else {
-      const descriptor = findDescriptorByPropertyName({ propertyName: key, descriptors });
+      const descriptor = findDescriptorByPropertyName({
+        propertyName: key,
+        descriptors,
+      });
       if (descriptor) {
         classNames.push(
           generateKebabCasedClassName({
             propertyShortcutToNameMap,
-            selector: `.${propertyShortcutToNameMap[key] ?? key}__${getPropertyValueFromDescriptor({
-              descriptor,
-              value,
-            })}`,
+            selector: `.${propertyShortcutToNameMap[key] ?? key}__${getPropertyValueFromDescriptor(
+              {
+                descriptor,
+                value,
+              },
+            )}`,
           }),
         );
       } else {
@@ -149,11 +176,17 @@ export function createBoxComponent<
   TTheme extends GenericTheme,
   TDescriptors extends Record<string, Descriptor<TTheme>>,
 >({ theme, descriptors }: { descriptors: TDescriptors; theme: TTheme }) {
-  const propertyShortcutToNameMap = generatePropertyShortcutToNameMapFromDescriptors(descriptors);
+  const propertyShortcutToNameMap =
+    generatePropertyShortcutToNameMapFromDescriptors(descriptors);
 
   return function Box(
     props: DistributedSimplify<
-      PolymorphicProps<ResponsiveProps<TTheme, PropsFromDescriptors<TTheme, typeof descriptors, { shortcuts: true }>>>
+      PolymorphicProps<
+        ResponsiveProps<
+          TTheme,
+          PropsFromDescriptors<TTheme, typeof descriptors, { shortcuts: true }>
+        >
+      >
     >,
   ) {
     const { classNames, restProps } = buildStylesAndFilterProps({
@@ -165,11 +198,17 @@ export function createBoxComponent<
 
     if (restProps.asChild) {
       const { children, asChild, ...rest } = restProps;
-      return cloneElement(children, mergeProps(rest, children.props, { className: classNames }));
+      return cloneElement(children, {
+        ...rest,
+        ...children.props,
+        className: [children.props.className, classNames]
+          .filter(Boolean)
+          .join(" "),
+      });
     }
 
     const { children, ...rest } = restProps;
 
-    return createElement("div", mergeProps(rest, { className: classNames }), children);
+    return createElement("div", { ...rest, className: classNames }, children);
   };
 }

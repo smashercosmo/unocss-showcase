@@ -21,7 +21,6 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
-    "@internal/tsconfig": "workspace:*",
     "@unocss-box-component/types": "workspace:*"
   }
 }

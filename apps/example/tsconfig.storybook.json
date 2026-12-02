@@ -1,0 +1,11 @@
+{
+  "extends": "@smashercosmo/configs/ts/dom",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.storybook.tsbuildinfo",
+    "typeRoots": ["./node_modules"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+  },
+  "include": [".storybook", "src/**/*.stories.tsx"]
+}

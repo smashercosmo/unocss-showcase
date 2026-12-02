@@ -2,17 +2,25 @@
   "extends": ["//"],
   "tasks": {
     "merge-blob-reports": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/*/coverage/blob/**", "$TURBO_ROOT$/packages/*/coverage/blob/**"],
-      "outputs": ["coverage/merged-blob/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/*/coverage/blob/**",
+        "$TURBO_ROOT$/packages/*/coverage/blob/**",
+      ],
+      "outputs": ["coverage/merged-blob/**"],
     },
     "report:generate": {
       "dependsOn": ["merge-blob-reports"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/*/coverage/blob/**", "$TURBO_ROOT$/packages/*/coverage/blob/**"],
-      "outputs": ["coverage/report/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/*/coverage/blob/**",
+        "$TURBO_ROOT$/packages/*/coverage/blob/**",
+      ],
+      "outputs": ["coverage/report/**"],
     },
     "report:view": {
       "dependsOn": ["report:generate"],
-      "cache": false
-    }
-  }
+      "cache": false,
+    },
+  },
 }

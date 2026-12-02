@@ -48,7 +48,7 @@ export function kebabCaseToCamelCase(str: string): string {
 }
 
 export type Options = {
-  components?: string[];
+  components?: string[] | undefined;
 };
 
 export function extract({ code, components }: { code: string } & Options) {
@@ -56,18 +56,20 @@ export function extract({ code, components }: { code: string } & Options) {
   let elementMatch: RegExpExecArray | null = null;
   while ((elementMatch = ELEMENT_RE.exec(code)) !== null) {
     let attributeMatch: RegExpExecArray | null = null;
-    const component = elementMatch.groups!.name;
+    const { name: component = "", attributes = "" } = elementMatch.groups ?? {};
 
     if (
       components &&
       !components.includes(component) &&
-      !new RegExp(`data-component=(["'\`])\\s*(${components.join("|")})\\s*\\1`).test(elementMatch.groups!.attributes)
+      !new RegExp(
+        `data-component=(["'\`])\\s*(${components.join("|")})\\s*\\1`,
+      ).test(attributes)
     )
       continue;
 
-    while ((attributeMatch = ATTRIBUTE_RE.exec(elementMatch.groups!.attributes)) !== null) {
-      let value = attributeMatch.groups!.value;
-      const name = attributeMatch.groups!.name;
+    while ((attributeMatch = ATTRIBUTE_RE.exec(attributes)) !== null) {
+      const { name = "" } = attributeMatch.groups ?? {};
+      let { value = "" } = attributeMatch.groups ?? {};
       const isExpression = value.startsWith("{");
       value = value.slice(1, -1).trim();
 
@@ -79,8 +81,8 @@ export function extract({ code, components }: { code: string } & Options) {
         value
           .trim()
           .split(/\s+/)
-          .forEach(v => {
-            const [propName, propValue] = v.split("__");
+          .forEach((v) => {
+            const [propName = "", propValue] = v.split("__");
             results.add(`${kebabCaseToCamelCase(propName)}__${propValue}`);
           });
         continue;
@@ -96,7 +98,7 @@ export function extract({ code, components }: { code: string } & Options) {
 
       // Get all strings from the expression
       while ((stringMatch = STRING_RE.exec(value)) !== null) {
-        results.add(`${name}__${stringMatch.groups!.value}`);
+        results.add(`${name}__${stringMatch.groups?.["value"]}`);
       }
 
       // Remove all strings from the expression to avoid
@@ -105,7 +107,7 @@ export function extract({ code, components }: { code: string } & Options) {
 
       // Get all standalone numbers from the expression
       while ((numberMatch = NUMBER_RE.exec(value)) !== null) {
-        results.add(`${name}__${numberMatch.groups!.value.trim()}`);
+        results.add(`${name}__${numberMatch.groups?.["value"]?.trim()}`);
       }
     }
   }

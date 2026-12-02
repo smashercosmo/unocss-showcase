@@ -29,19 +29,17 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b --runExternalCode",
     "storybook": "storybook dev -p 6006"
   },
   "dependencies": {
     "@unocss-box-component/create": "workspace:*",
     "@unocss-box-component/utils": "workspace:*",
     "react": "catalog:ui",
-    "react-aria": "catalog:ui",
     "react-dom": "catalog:ui"
   },
   "devDependencies": {
     "@babel/core": "catalog:dev",
-    "@internal/tsconfig": "workspace:*",
     "@rolldown/plugin-babel": "catalog:dev",
     "@storybook/addon-a11y": "catalog:storybook",
     "@storybook/addon-docs": "catalog:storybook",
@@ -54,8 +52,11 @@
     "@unocss/runtime": "catalog:css",
     "@vitejs/plugin-react": "catalog:dev",
     "@whitespace/storybook-addon-html": "catalog:storybook",
+    "addon-storybook-sync": "0.1.0",
     "babel-plugin-react-compiler": "catalog:dev",
     "css-variables-to-theme-object-vite-plugin": "workspace:*",
+    "eslint-plugin-storybook": "11.0.0",
+    "motherload": "^0.5.0",
     "storybook": "catalog:storybook",
     "type-fest": "catalog:types",
     "unocss": "catalog:css",

@@ -1,7 +1,13 @@
-export type GenericTheme = { breakpoints?: Record<string, string> } & Record<string, Record<string, string | number>>;
+export type GenericTheme = { breakpoints?: Record<string, string> } & Record<
+  string,
+  Record<string, string | number>
+>;
 
 export type Descriptor<TTheme extends GenericTheme> = {
-  properties: (string | { name: string; shortcut?: string; fallback?: string })[];
+  properties: (
+    | string
+    | { name: string; shortcut?: string; fallback?: string }
+  )[];
   token?: Extract<keyof TTheme, string>;
   values?: (string | number)[];
   isUnitlessNumberAShortcutForPixelValue?: boolean;
@@ -22,14 +28,19 @@ export type PropsFromDescriptor<
         : P extends { name: string }
           ? P["name"]
           : never
-  ]?: [
-    | (TDescriptor["token"] extends keyof TTheme ? keyof TTheme[TDescriptor["token"]] : never)
-    | (TDescriptor["values"] extends ReadonlyArray<infer V> ? V : never),
-  ] extends [never]
-    ? string | number
-    :
-        | (TDescriptor["token"] extends keyof TTheme ? keyof TTheme[TDescriptor["token"]] : never)
-        | (TDescriptor["values"] extends ReadonlyArray<infer V> ? V : never);
+  ]?:
+    | undefined
+    | ([
+        | (TDescriptor["token"] extends keyof TTheme
+            ? keyof TTheme[TDescriptor["token"]]
+            : never)
+        | (TDescriptor["values"] extends ReadonlyArray<infer V> ? V : never),
+      ] extends [never]
+        ? string | number
+        : | (TDescriptor["token"] extends keyof TTheme
+              ? keyof TTheme[TDescriptor["token"]]
+              : never)
+          | (TDescriptor["values"] extends ReadonlyArray<infer V> ? V : never));
 };
 
 type PrefixedProperties<TProps, TPrefixes extends string | undefined> = {
@@ -39,20 +50,21 @@ type PrefixedProperties<TProps, TPrefixes extends string | undefined> = {
 };
 
 // Pull the breakpoint names out of the theme, same logic as your `Breakpoints` alias
-type BreakpointsFromTheme<TTheme extends GenericTheme> = keyof TTheme["breakpoints"] extends string
-  ? keyof TTheme["breakpoints"]
-  : undefined;
+type BreakpointsFromTheme<TTheme extends GenericTheme> =
+  keyof TTheme["breakpoints"] extends string
+    ? keyof TTheme["breakpoints"]
+    : undefined;
 
-export type ResponsiveProps<TTheme extends GenericTheme, TProps> = PrefixedProperties<
+export type ResponsiveProps<
+  TTheme extends GenericTheme,
   TProps,
-  BreakpointsFromTheme<TTheme>
->;
+> = PrefixedProperties<TProps, BreakpointsFromTheme<TTheme>>;
 
 // Convert a union type to an intersection type
 // (copied from https://github.com/sindresorhus/type-fest/blob/main/source/union-to-intersection.d.ts)
-export type UnionToIntersection<Union> = (Union extends unknown ? (distributedUnion: Union) => void : never) extends (
-  mergedIntersection: infer Intersection,
-) => void
+export type UnionToIntersection<Union> = (
+  Union extends unknown ? (distributedUnion: Union) => void : never
+) extends (mergedIntersection: infer Intersection) => void
   ? Intersection & Union
   : never;
 
@@ -69,14 +81,17 @@ type KeysOfUnion<ObjectType> = keyof UnionToIntersection<
   ObjectType extends unknown ? Record<keyof ObjectType, never> : never
 >;
 
-type DistributedOmit<ObjectType, KeyType extends KeysOfUnion<ObjectType>> = ObjectType extends unknown
-  ? Omit<ObjectType, KeyType>
-  : never;
+type DistributedOmit<
+  ObjectType,
+  KeyType extends KeysOfUnion<ObjectType>,
+> = ObjectType extends unknown ? Omit<ObjectType, KeyType> : never;
 
 export type PropsFromDescriptors<
   TTheme extends GenericTheme,
   TDescriptors extends Record<string, Descriptor<TTheme>>,
-  TOptions extends { shortcuts?: boolean | keyof TDescriptors } = { shortcuts: false },
+  TOptions extends { shortcuts?: boolean | keyof TDescriptors } = {
+    shortcuts: false;
+  },
 > = UnionToIntersection<
   {
     [K in keyof TDescriptors]:
@@ -97,14 +112,23 @@ type KeysFromDescriptors<
   [K in keyof TDescriptors]:
     | keyof PropsFromDescriptor<TTheme, TDescriptors[K], { shortcuts: false }>
     | (K extends (TOptions extends { shortcuts: infer S } ? S : never)
-        ? keyof PropsFromDescriptor<TTheme, TDescriptors[K], { shortcuts: true }>
+        ? keyof PropsFromDescriptor<
+            TTheme,
+            TDescriptors[K],
+            { shortcuts: true }
+          >
         : never);
 }[keyof TDescriptors];
 
 // Expands e.g. "flexDirection" into "flexDirection" | "sm:flexDirection" | "md:flexDirection" | ...
-type WithResponsiveKeys<TTheme extends GenericTheme, TKey extends string | number | symbol> =
+type WithResponsiveKeys<
+  TTheme extends GenericTheme,
+  TKey extends string | number | symbol,
+> =
   | TKey
-  | (BreakpointsFromTheme<TTheme> extends string ? `${BreakpointsFromTheme<TTheme>}:${string & TKey}` : never);
+  | (BreakpointsFromTheme<TTheme> extends string
+      ? `${BreakpointsFromTheme<TTheme>}:${string & TKey}`
+      : never);
 
 export type OmitProps<
   TTheme extends GenericTheme,
@@ -113,10 +137,18 @@ export type OmitProps<
   TOptions extends { shortcuts?: keyof TDescriptors } = {},
 > = DistributedOmit<
   TProps,
-  Extract<KeysOfUnion<TProps>, WithResponsiveKeys<TTheme, KeysFromDescriptors<TTheme, TDescriptors, TOptions>>>
+  Extract<
+    KeysOfUnion<TProps>,
+    WithResponsiveKeys<
+      TTheme,
+      KeysFromDescriptors<TTheme, TDescriptors, TOptions>
+    >
+  >
 >;
 
-type DefaultValueOf<TParam> = TParam extends { defaultValue: infer D } ? D : undefined;
+type DefaultValueOf<TParam> = TParam extends { defaultValue: infer D }
+  ? D
+  : undefined;
 
 type PropertyKeyFor<P, TOnlyShortcuts extends boolean> = P extends string
   ? P
@@ -138,12 +170,18 @@ export type ArgsFromDescriptors<
   TTheme extends GenericTheme,
   TDescriptors extends Record<string, Descriptor<TTheme>>,
   TShortcuts extends keyof TDescriptors,
-  TParameters extends Partial<Record<keyof TDescriptors, { defaultValue: unknown }>>,
+  TParameters extends Partial<
+    Record<keyof TDescriptors, { defaultValue: unknown }>
+  >,
 > = Simplify<
   UnionToIntersection<
     {
       [K in keyof TDescriptors]: Record<
-        PropertyKeysFromDescriptor<TTheme, TDescriptors[K], K extends TShortcuts ? true : false>,
+        PropertyKeysFromDescriptor<
+          TTheme,
+          TDescriptors[K],
+          K extends TShortcuts ? true : false
+        >,
         DefaultValueOf<TParameters[K]>
       >;
     }[keyof TDescriptors]

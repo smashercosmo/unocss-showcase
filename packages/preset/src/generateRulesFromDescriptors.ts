@@ -14,11 +14,14 @@ function generateRule<Theme extends GenericTheme = GenericTheme>({
   token,
   values,
   isUnitlessNumberAShortcutForPixelValue,
-}: { property: string } & Omit<Exclude<Descriptor<Theme>["properties"][number], string>, "name"> &
+}: { property: string } & Omit<
+  Exclude<Descriptor<Theme>["properties"][number], string>,
+  "name"
+> &
   Omit<Descriptor<Theme>, "properties">): DynamicRule<Theme> {
   return [
     new RegExp(`^(?:${[property].concat(shortcut ?? []).join("|")})__(.*)$`),
-    ([, rawValue]) => {
+    ([, rawValue = ""]) => {
       const isExplicitlyDefinedValue = values?.map(String).includes(rawValue);
       const value =
         token && !isExplicitlyDefinedValue
@@ -35,15 +38,17 @@ function generateRule<Theme extends GenericTheme = GenericTheme>({
   ];
 }
 
-export function generateRulesFromDescriptors<Theme extends GenericTheme = GenericTheme>(descriptors: Record<string, Descriptor<Theme>>) {
+export function generateRulesFromDescriptors<
+  Theme extends GenericTheme = GenericTheme,
+>(descriptors: Record<string, Descriptor<Theme>>) {
   return Object.values(descriptors).flatMap(({ properties, ...rest }) => {
-    return properties.map(property => {
-      const { name, shortcut, fallback } = typeof property === "string" ? { name: property } : property;
+    return properties.map((property) => {
+      const { name, ...propertyOptions } =
+        typeof property === "string" ? { name: property } : property;
 
       return generateRule({
         property: name,
-        shortcut,
-        fallback,
+        ...propertyOptions,
         ...rest,
       });
     });

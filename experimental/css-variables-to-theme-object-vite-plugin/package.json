@@ -24,7 +24,6 @@
     "postcss": "catalog:css"
   },
   "devDependencies": {
-    "@internal/tsconfig": "workspace:*",
     "@internal/vitest": "workspace:*",
     "vite": "catalog:dev"
   },

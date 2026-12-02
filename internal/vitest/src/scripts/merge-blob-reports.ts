@@ -3,7 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const workspaceRoot = path.dirname(child_process.execFileSync("pnpm", ["root", "-w"], { encoding: "utf8" }).trim());
+const workspaceRoot = path.dirname(
+  child_process
+    .execFileSync("pnpm", ["root", "-w"], { encoding: "utf8" })
+    .trim(),
+);
 const destinationDir = path.join(process.cwd(), "coverage/merged-blob");
 const workspaceDirs = ["apps", "packages"];
 
@@ -25,7 +29,11 @@ function mergeBlobReports() {
       try {
         blobFiles = fs.readdirSync(blobDir);
       } catch (error) {
-        if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "ENOENT"
+        ) {
           continue;
         }
 
@@ -38,7 +46,10 @@ function mergeBlobReports() {
         }
 
         const source = path.join(blobDir, blobFile);
-        const destination = path.join(destinationDir, `${workspaceDir}-${packageName}-${blobFile}`);
+        const destination = path.join(
+          destinationDir,
+          `${workspaceDir}-${packageName}-${blobFile}`,
+        );
 
         fs.copyFileSync(source, destination);
         copiedReports.push(path.relative(workspaceRoot, source));

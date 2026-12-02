@@ -67,7 +67,17 @@ export const flexDirection = {
 
 export const display = {
   properties: ["display"],
-  values: ["none", "inline", "block", "flex", "grid", "inline-block", "inline-flex", "inline-grid", "contents"],
+  values: [
+    "none",
+    "inline",
+    "block",
+    "flex",
+    "grid",
+    "inline-block",
+    "inline-flex",
+    "inline-grid",
+    "contents",
+  ],
 } as const satisfies Descriptor;
 
 export const overflows = {
@@ -106,7 +116,14 @@ export const flexWrap = {
 } as const satisfies Descriptor;
 
 export const sizes = {
-  properties: ["inlineSize", "minInlineSize", "maxInlineSize", "blockSize", "minBlockSize", "maxBlockSize"],
+  properties: [
+    "inlineSize",
+    "minInlineSize",
+    "maxInlineSize",
+    "blockSize",
+    "minBlockSize",
+    "maxBlockSize",
+  ],
   isUnitlessNumberAShortcutForPixelValue: true,
 } as const satisfies Descriptor;
 
@@ -135,12 +152,29 @@ export const alignItems = {
 
 export const alignContent = {
   properties: ["alignContent"],
-  values: ["space-around", "space-between", "space-evenly", "stretch", "center", "end", "start", "baseline"],
+  values: [
+    "space-around",
+    "space-between",
+    "space-evenly",
+    "stretch",
+    "center",
+    "end",
+    "start",
+    "baseline",
+  ],
 } as const satisfies Descriptor;
 
 export const justifyContent = {
   properties: [{ name: "justifyContent", shortcut: "justify" }],
-  values: ["space-around", "space-between", "space-evenly", "stretch", "center", "end", "start"],
+  values: [
+    "space-around",
+    "space-between",
+    "space-evenly",
+    "stretch",
+    "center",
+    "end",
+    "start",
+  ],
 } as const satisfies Descriptor;
 
 export const textAlign = {

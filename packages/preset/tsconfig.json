@@ -1,4 +1,8 @@
 {
-  "extends": "@internal/tsconfig/node",
+  "extends": "@smashercosmo/configs/ts/node",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "allowImportingTsExtensions": true
+  },
   "include": ["./src"]
 }

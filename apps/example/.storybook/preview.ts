@@ -1,10 +1,12 @@
 import "../src/tokens.css";
+import type { Preset } from "unocss";
+
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
-import addonHtml from "@whitespace/storybook-addon-html";
 import { definePreview } from "@storybook/react-vite";
 import { presetBoxComponent } from "@unocss-box-component/preset";
 import initUnocssRuntime from "@unocss/runtime";
+import addonHtml from "@whitespace/storybook-addon-html";
 
 import { descriptors } from "#src/descriptors";
 import { theme } from "#src/tokens";
@@ -16,7 +18,7 @@ await initUnocssRuntime({
       presetBoxComponent({
         components: ["Box", "Stack", "Grid"],
         descriptors,
-      }),
+      }) as Preset,
     ],
   },
 });

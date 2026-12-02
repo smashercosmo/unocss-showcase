@@ -1,4 +1,4 @@
-import { camelCaseToKebabCase } from "./camelCaseToKebabCase.ts";
+import { camelCaseToKebabCase } from "./camelCaseToKebabCase.js";
 
 export function generateKebabCasedClassName({
   selector,
@@ -7,7 +7,7 @@ export function generateKebabCasedClassName({
   selector: string;
   propertyShortcutToNameMap: Record<string, string>;
 }) {
-  const [nameOrShortcut, ...rest] = selector.substring(1).split("__");
+  const [nameOrShortcut = "", ...rest] = selector.substring(1).split("__");
   const property = propertyShortcutToNameMap[nameOrShortcut] ?? nameOrShortcut;
 
   return [`${camelCaseToKebabCase(property)}`]

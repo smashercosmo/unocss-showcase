@@ -749,7 +749,9 @@ it("should handle backticks in expressions", async () => {
       }),
     ],
   });
-  const output = await uno.generate('<Grid areas={`"header header" "content content" "footer footer"`} />');
+  const output = await uno.generate(
+    '<Grid areas={`"header header" "content content" "footer footer"`} />',
+  );
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
     .grid-template-areas__\\"header-header\\"-\\"content-content\\"-\\"footer-footer\\"{grid-template-areas:"header header" "content content" "footer footer";}"

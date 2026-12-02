@@ -19,7 +19,11 @@ describe("generateSafeListFromDescriptors", () => {
     const callbacks = generateSafeListFromDescriptors({
       descriptors: [
         {
-          properties: [{ name: "borderRadius" }, "borderEndEndRadius", "borderStartStartRadius"],
+          properties: [
+            { name: "borderRadius" },
+            "borderEndEndRadius",
+            "borderStartStartRadius",
+          ],
           token: "borderRadius",
           values: [0, 1],
         },
@@ -34,10 +38,10 @@ describe("generateSafeListFromDescriptors", () => {
         {
           properties: ["backgroundColor"],
           token: "color",
-        }
+        },
       ],
     });
-    const result = callbacks.flatMap(callback => callback({ theme }));
+    const result = callbacks.flatMap((callback) => callback({ theme }));
     expect(result).toMatchInlineSnapshot(`
       [
         "borderRadius__0",

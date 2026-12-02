@@ -1,6 +1,9 @@
 import type { Descriptor, GenericTheme } from "@unocss-box-component/types";
 
-import { extractor, type Options as AttributifyOptions } from "@unocss-box-component/extractor";
+import {
+  extractor,
+  type Options as AttributifyOptions,
+} from "@unocss-box-component/extractor";
 import {
   generateKebabCasedClassName,
   generatePropertyShortcutToNameMapFromDescriptors,
@@ -14,12 +17,15 @@ import * as os from "node:os";
 import { generateRulesFromDescriptors } from "./generateRulesFromDescriptors.ts";
 import { generateSafeListFromDescriptors } from "./generateSafeListFromDescriptors.ts";
 
-export type Options<Theme extends GenericTheme = GenericTheme> = AttributifyOptions & {
-  descriptors: Record<string, Descriptor<Theme>>;
-  safelist?: Descriptor<Theme>[];
-};
+export type Options<Theme extends GenericTheme = GenericTheme> =
+  AttributifyOptions & {
+    descriptors: Record<string, Descriptor<Theme>>;
+    safelist?: Descriptor<Theme>[];
+  };
 
-export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(options: Options<Theme>): Preset<Theme> {
+export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(
+  options: Options<Theme>,
+): Preset<Theme> {
   const { components, safelist = [], descriptors } = options || {};
 
   if (!descriptors) {
@@ -31,12 +37,15 @@ export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(op
     );
   }
 
-  const propertyShortcutToNameMap = generatePropertyShortcutToNameMapFromDescriptors(descriptors);
+  const propertyShortcutToNameMap =
+    generatePropertyShortcutToNameMapFromDescriptors(descriptors);
 
   return {
     name: "@unocss-box-component/preset",
     enforce: "post",
-    variants: [variantAttributify(), variantBreakpoints()] as unknown as Array<Variant<Theme>>,
+    variants: [variantAttributify(), variantBreakpoints()] as unknown as Array<
+      Variant<Theme>
+    >,
     extractors: [extractor({ components })],
     rules: generateRulesFromDescriptors(descriptors),
     safelist: generateSafeListFromDescriptors({

@@ -1,5 +1,5 @@
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 8374187c61ccd15e433e7eea9d0973dd518d5c3f..8e6163c94ff265b10d188a994c3c4d8e64197673 100644
+index 8374187c61ccd15e433e7eea9d0973dd518d5c3f..8c20dc3adfe6166d69678b47d4a173819ddb41b4 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -1,5 +1,12 @@
@@ -19,3 +19,16 @@ index 8374187c61ccd15e433e7eea9d0973dd518d5c3f..8e6163c94ff265b10d188a994c3c4d8e
 +declare function _default(): import("storybook/internal/csf").PreviewAddon<AddonHtmlTypes>;
 +//#endregion
 +export { type AddonHtmlTypes, _default as default };
+diff --git a/package.json b/package.json
+index 6bd9184097cb5579430a2e2790310b595fb49800..fe228adef19f2cdabf40fb3b817013d088e5b880 100644
+--- a/package.json
++++ b/package.json
+@@ -81,7 +81,7 @@
+   },
+   "peerDependencies": {
+     "prettier": "^3.7.1",
+-    "storybook": "^10"
++    "storybook": "^10 || ^11"
+   },
+   "publishConfig": {
+     "access": "public"

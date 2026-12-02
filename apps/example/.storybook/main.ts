@@ -1,15 +1,27 @@
 import { defineMain } from "@storybook/react-vite/node";
 
 export default defineMain({
-  staticDirs: [{ from: "../node_modules/@unocss/runtime", to: "/unocss-runtime" }],
+  staticDirs: [
+    { from: "../node_modules/@unocss/runtime", to: "/unocss-runtime" },
+  ],
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
-  addons: ["@storybook/addon-a11y", "@storybook/addon-docs", "@whitespace/storybook-addon-html"],
+  addons: [
+    {
+      name: "addon-storybook-sync",
+      options: {
+        port:
+          Number(process.env.WEBSTORM_ADDON_STORYBOOK_SYNC_PORT) || undefined,
+      },
+    },
+    "@storybook/addon-a11y",
+    "@storybook/addon-docs",
+    "@whitespace/storybook-addon-html",
+  ],
   framework: "@storybook/react-vite",
   features: {
     sidebarOnboardingChecklist: false,
-    experimentalDocgenServer: true,
+    docgenServer: true,
     experimentalReactComponentMeta: true,
-    changeDetection: true,
     componentsManifest: true,
   },
 });

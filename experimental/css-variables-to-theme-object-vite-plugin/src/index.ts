@@ -5,40 +5,38 @@ import { type Plugin } from "vite";
 import { generateThemeFromCssVariables } from "./generateThemeFromCssVariables.ts";
 
 /**
- * ----------------------------------------------------------------------
- * css-variables-to-theme-object-vite-plugin
- * ----------------------------------------------------------------------
- * Watches a source file (e.g. tokens.css) and generates a plain .ts
- * file containing theme object and type declarations.
  *
- * Kept as .ts (not .d.ts) so it can be imported normally, e.g.:
- *   import type { Color, FontSize } from './tokens.ts';
- *   import { theme } from './tokens.ts';
+ * ## css-variables-to-theme-object-vite-plugin
  *
- * * HOT RELOAD NOTE:
- *  * Because the generated file has real runtime exports, it's a normal
- *  * node in Vite's module graph — Vite's own dev server watcher already
- *  * watches it (it's a real project file) and already knows how to HMR it
- *  * correctly when it changes (walk importers, patch an accept boundary,
- *  * or fall back to full reload). We don't touch that path at all.
- *  *
- *  * The only thing Vite *doesn't* know about on its own is the source file
- *  * (tokens.css) — nothing imports it, so nothing would trigger a rebuild
- *  * when it changes. That's what `addWatchFile` + `handleHotUpdate` below
- *  * are for: on a source-file change, regenerate the .ts file on disk, and
- *  * let Vite's normal file watcher pick up *that* write on its own. We
- *  * `return []` only for the source-file event itself, since the source
- *  * file has no module counterpart to reload.
- *  * ----------------------------------------------------------------------
- *  */
+ * Watches a source file (e.g. tokens.css) and generates a plain .ts file
+ * containing theme object and type declarations.
+ *
+ * Kept as .ts (not .d.ts) so it can be imported normally, e.g.: import type {
+ * Color, FontSize } from './tokens.ts'; import { theme } from './tokens.ts';
+ *
+ * - HOT RELOAD NOTE:
+ * - Because the generated file has real runtime exports, it's a normal
+ * - Node in Vite's module graph — Vite's own dev server watcher already
+ * - Watches it (it's a real project file) and already knows how to HMR it
+ * - Correctly when it changes (walk importers, patch an accept boundary,
+ * - Or fall back to full reload). We don't touch that path at all.
+ *
+ * - The only thing Vite _doesn't_ know about on its own is the source file
+ * - (tokens.css) — nothing imports it, so nothing would trigger a rebuild
+ * - When it changes. That's what `addWatchFile` + `handleHotUpdate` below
+ * - Are for: on a source-file change, regenerate the .ts file on disk, and
+ * - Let Vite's normal file watcher pick up _that_ write on its own. We
+ * - `return []` only for the source-file event itself, since the source
+ * - File has no module counterpart to reload.
+ */
 
 export interface Options {
   /** CSS file path (relative to project root) */
   sourceCssFilePath: string;
 
   /**
-   * Where to write the generated .ts file. Relative to project root.
-   * Defaults to the source css file folder.
+   * Where to write the generated .ts file. Relative to project root. Defaults
+   * to the source css file folder.
    */
   outputTsFilePath?: string;
 }
@@ -53,13 +51,24 @@ export default function cssVariablesToThemeObjectVitePlugin({
   sourceCssFilePath,
   outputTsFilePath = sourceCssFilePath,
 }: Options): Plugin {
-  let { dir: sourceCssFileDir, name: sourceCssFileName, ext: sourceCssFileExtension } = path.parse(sourceCssFilePath);
-  let { dir: outputTsFileDir, name: outputTsFileName, ext: outputTsFileExtension } = path.parse(outputTsFilePath);
+  let {
+    dir: sourceCssFileDir,
+    name: sourceCssFileName,
+    ext: sourceCssFileExtension,
+  } = path.parse(sourceCssFilePath);
+  let {
+    dir: outputTsFileDir,
+    name: outputTsFileName,
+    ext: outputTsFileExtension,
+  } = path.parse(outputTsFilePath);
   let sourceCssFileAbsolutePath: string;
   let outputTsFileAbsolutePath: string;
 
   function regenerate() {
-    const sourceCssFileContent = fs.readFileSync(sourceCssFileAbsolutePath, "utf-8");
+    const sourceCssFileContent = fs.readFileSync(
+      sourceCssFileAbsolutePath,
+      "utf-8",
+    );
     const outputTsFileContent = generate(sourceCssFileContent);
 
     fs.mkdirSync(path.dirname(outputTsFileAbsolutePath), { recursive: true });
@@ -94,7 +103,9 @@ export default function cssVariablesToThemeObjectVitePlugin({
 
       regenerate();
 
-      const modules = ctx.server.moduleGraph.getModulesByFile(outputTsFileAbsolutePath);
+      const modules = ctx.server.moduleGraph.getModulesByFile(
+        outputTsFileAbsolutePath,
+      );
       if (modules && modules.size > 0) {
         for (const mod of modules) {
           ctx.server.moduleGraph.invalidateModule(mod);
@@ -102,7 +113,7 @@ export default function cssVariablesToThemeObjectVitePlugin({
 
         ctx.server.ws.send({
           type: "update",
-          updates: [...modules].map(mod => ({
+          updates: [...modules].map((mod) => ({
             type: "js-update",
             path: mod.url,
             acceptedPath: mod.url,

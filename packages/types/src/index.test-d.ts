@@ -35,7 +35,9 @@ type PropsFromDescriptor<
 
 type PropsFromDescriptors<
   TDescriptors extends Record<string, Descriptor>,
-  TOptions extends { shortcuts?: boolean | keyof TDescriptors } = { shortcuts: false },
+  TOptions extends { shortcuts?: boolean | keyof TDescriptors } = {
+    shortcuts: false;
+  },
 > = GenericPropsFromDescriptors<Theme, TDescriptors, TOptions>;
 
 type OmitProps<
@@ -50,7 +52,9 @@ describe("PropsFromDescriptor", () => {
       properties: ["flex"],
     } as const satisfies Descriptor;
 
-    expectTypeOf<{ flex?: string | number }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor>>();
+    expectTypeOf<{ flex?: string | number | undefined }>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptor>
+    >();
   });
 
   it("should generate property value based on the `token` field", () => {
@@ -59,7 +63,9 @@ describe("PropsFromDescriptor", () => {
       token: "space",
     } as const satisfies Descriptor;
 
-    expectTypeOf<{ padding?: Space }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor>>();
+    expectTypeOf<{ padding?: Space | undefined }>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptor>
+    >();
   });
 
   it("should generate property value based on the `values` field", () => {
@@ -68,7 +74,9 @@ describe("PropsFromDescriptor", () => {
       values: [0, 1, "auto"],
     } as const satisfies Descriptor;
 
-    expectTypeOf<{ margin?: 0 | 1 | "auto" }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor>>();
+    expectTypeOf<{ margin?: 0 | 1 | "auto" | undefined }>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptor>
+    >();
   });
 
   it("should generate property value based on both the `token` and `values` fields", () => {
@@ -79,7 +87,7 @@ describe("PropsFromDescriptor", () => {
     } as const satisfies Descriptor;
 
     expectTypeOf<{
-      margin?: Space | 0 | 1 | "auto";
+      margin?: Space | 0 | 1 | "auto" | undefined;
     }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor>>();
   });
 
@@ -91,7 +99,11 @@ describe("PropsFromDescriptor", () => {
     } as const satisfies Descriptor;
 
     const descriptorObjects = {
-      properties: [{ name: "margin" }, { name: "marginInline" }, { name: "marginBlock" }],
+      properties: [
+        { name: "margin" },
+        { name: "marginInline" },
+        { name: "marginBlock" },
+      ],
       token: "space",
       values: [0, 1, "auto"],
     } as const satisfies Descriptor;
@@ -103,14 +115,20 @@ describe("PropsFromDescriptor", () => {
     } as const satisfies Descriptor;
 
     type ExpectedType = {
-      margin?: Space | 0 | 1 | "auto";
-      marginInline?: Space | 0 | 1 | "auto";
-      marginBlock?: Space | 0 | 1 | "auto";
+      margin?: Space | 0 | 1 | "auto" | undefined;
+      marginInline?: Space | 0 | 1 | "auto" | undefined;
+      marginBlock?: Space | 0 | 1 | "auto" | undefined;
     };
 
-    expectTypeOf<ExpectedType>().toEqualTypeOf<PropsFromDescriptor<typeof descriptorStrings>>();
-    expectTypeOf<ExpectedType>().toEqualTypeOf<PropsFromDescriptor<typeof descriptorObjects>>();
-    expectTypeOf<ExpectedType>().toEqualTypeOf<PropsFromDescriptor<typeof descriptorMixed>>();
+    expectTypeOf<ExpectedType>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptorStrings>
+    >();
+    expectTypeOf<ExpectedType>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptorObjects>
+    >();
+    expectTypeOf<ExpectedType>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptorMixed>
+    >();
   });
 
   it("should generate type for shortcuts", () => {
@@ -125,20 +143,22 @@ describe("PropsFromDescriptor", () => {
     } as const satisfies Descriptor;
 
     expectTypeOf<{
-      gridTemplateColumns?: string | number;
-      gridTemplateRows?: string | number;
-      gridAutoRows?: string | number;
-      gridColumn?: string | number;
-      gridRow?: string | number;
+      gridTemplateColumns?: string | number | undefined;
+      gridTemplateRows?: string | number | undefined;
+      gridAutoRows?: string | number | undefined;
+      gridColumn?: string | number | undefined;
+      gridRow?: string | number | undefined;
     }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor>>();
 
     expectTypeOf<{
-      columns?: string | number;
-      rows?: string | number;
-      autoRows?: string | number;
-      column?: string | number;
-      row?: string | number;
-    }>().toEqualTypeOf<PropsFromDescriptor<typeof descriptor, { shortcuts: true }>>();
+      columns?: string | number | undefined;
+      rows?: string | number | undefined;
+      autoRows?: string | number | undefined;
+      column?: string | number | undefined;
+      row?: string | number | undefined;
+    }>().toEqualTypeOf<
+      PropsFromDescriptor<typeof descriptor, { shortcuts: true }>
+    >();
   });
 });
 
@@ -165,45 +185,69 @@ describe("PropsFromDescriptors", () => {
 
   it("should generate types for all descriptors (without shortcuts)", () => {
     expectTypeOf<{
-      gridTemplateColumns?: string | number;
-      gridTemplateRows?: string | number;
-      gridAutoRows?: string | number;
-      gridColumn?: string | number;
-      gridRow?: string | number;
-      alignItems?: "center" | "end" | "start" | "baseline" | "stretch";
-      position?: "relative" | "absolute" | "fixed" | "sticky";
+      gridTemplateColumns?: string | number | undefined;
+      gridTemplateRows?: string | number | undefined;
+      gridAutoRows?: string | number | undefined;
+      gridColumn?: string | number | undefined;
+      gridRow?: string | number | undefined;
+      alignItems?:
+        | "center"
+        | "end"
+        | "start"
+        | "baseline"
+        | "stretch"
+        | undefined;
+      position?: "relative" | "absolute" | "fixed" | "sticky" | undefined;
     }>().toEqualTypeOf<Simplify<PropsFromDescriptors<typeof descriptors>>>();
   });
 
   it("should generate types for all descriptors (with shortcuts)", () => {
     expectTypeOf<{
-      gridTemplateColumns?: string | number;
-      columns?: string | number;
-      gridTemplateRows?: string | number;
-      rows?: string | number;
-      gridAutoRows?: string | number;
-      autoRows?: string | number;
-      gridColumn?: string | number;
-      column?: string | number;
-      gridRow?: string | number;
-      row?: string | number;
-      align?: "center" | "end" | "start" | "baseline" | "stretch";
-      alignItems?: "center" | "end" | "start" | "baseline" | "stretch";
-      position?: "relative" | "absolute" | "fixed" | "sticky";
-    }>().toEqualTypeOf<Simplify<PropsFromDescriptors<typeof descriptors, { shortcuts: true }>>>();
+      gridTemplateColumns?: string | number | undefined;
+      columns?: string | number | undefined;
+      gridTemplateRows?: string | number | undefined;
+      rows?: string | number | undefined;
+      gridAutoRows?: string | number | undefined;
+      autoRows?: string | number | undefined;
+      gridColumn?: string | number | undefined;
+      column?: string | number | undefined;
+      gridRow?: string | number | undefined;
+      row?: string | number | undefined;
+      align?: "center" | "end" | "start" | "baseline" | "stretch" | undefined;
+      alignItems?:
+        | "center"
+        | "end"
+        | "start"
+        | "baseline"
+        | "stretch"
+        | undefined;
+      position?: "relative" | "absolute" | "fixed" | "sticky" | undefined;
+    }>().toEqualTypeOf<
+      Simplify<PropsFromDescriptors<typeof descriptors, { shortcuts: true }>>
+    >();
   });
 
   it("should generate types for all descriptors (with specified shortcuts)", () => {
     expectTypeOf<{
-      gridTemplateColumns?: string | number;
-      gridTemplateRows?: string | number;
-      gridAutoRows?: string | number;
-      gridColumn?: string | number;
-      gridRow?: string | number;
-      align?: "center" | "end" | "start" | "baseline" | "stretch";
-      alignItems?: "center" | "end" | "start" | "baseline" | "stretch";
-      position?: "relative" | "absolute" | "fixed" | "sticky";
-    }>().toEqualTypeOf<Simplify<PropsFromDescriptors<typeof descriptors, { shortcuts: "alignItems" }>>>();
+      gridTemplateColumns?: string | number | undefined;
+      gridTemplateRows?: string | number | undefined;
+      gridAutoRows?: string | number | undefined;
+      gridColumn?: string | number | undefined;
+      gridRow?: string | number | undefined;
+      align?: "center" | "end" | "start" | "baseline" | "stretch" | undefined;
+      alignItems?:
+        | "center"
+        | "end"
+        | "start"
+        | "baseline"
+        | "stretch"
+        | undefined;
+      position?: "relative" | "absolute" | "fixed" | "sticky" | undefined;
+    }>().toEqualTypeOf<
+      Simplify<
+        PropsFromDescriptors<typeof descriptors, { shortcuts: "alignItems" }>
+      >
+    >();
   });
 });
 
@@ -232,22 +276,44 @@ describe("OmitProps", () => {
 
   it("should generate type without specified props (but keeping shortcuts intact)", () => {
     expectTypeOf<{
-      align?: "baseline" | "center" | "end" | "start" | "stretch";
-      alignItems?: "baseline" | "center" | "end" | "start" | "stretch";
-      autoRows?: string | number;
-      column?: string | number;
-      columns?: string | number;
-      position?: "absolute" | "fixed" | "relative" | "sticky";
-      row?: string | number;
-      rows?: string | number;
-    }>().toEqualTypeOf<Simplify<OmitProps<Props, Pick<typeof descriptors, "grid">>>>();
+      align?: "baseline" | "center" | "end" | "start" | "stretch" | undefined;
+      alignItems?:
+        | "baseline"
+        | "center"
+        | "end"
+        | "start"
+        | "stretch"
+        | undefined;
+      autoRows?: string | number | undefined;
+      column?: string | number | undefined;
+      columns?: string | number | undefined;
+      position?: "absolute" | "fixed" | "relative" | "sticky" | undefined;
+      row?: string | number | undefined;
+      rows?: string | number | undefined;
+    }>().toEqualTypeOf<
+      Simplify<OmitProps<Props, Pick<typeof descriptors, "grid">>>
+    >();
   });
 
   it("should generate type without specified props and shortcuts", () => {
     expectTypeOf<{
-      align?: "baseline" | "center" | "end" | "start" | "stretch";
-      alignItems?: "baseline" | "center" | "end" | "start" | "stretch";
-      position?: "absolute" | "fixed" | "relative" | "sticky";
-    }>().toEqualTypeOf<Simplify<OmitProps<Props, Pick<typeof descriptors, "grid">, { shortcuts: "grid" }>>>();
+      align?: "baseline" | "center" | "end" | "start" | "stretch" | undefined;
+      alignItems?:
+        | "baseline"
+        | "center"
+        | "end"
+        | "start"
+        | "stretch"
+        | undefined;
+      position?: "absolute" | "fixed" | "relative" | "sticky" | undefined;
+    }>().toEqualTypeOf<
+      Simplify<
+        OmitProps<
+          Props,
+          Pick<typeof descriptors, "grid">,
+          { shortcuts: "grid" }
+        >
+      >
+    >();
   });
 });

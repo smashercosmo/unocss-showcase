@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { generatePropertyShortcutToNameMapFromDescriptors } from "./generatePropertyShortcutToNameMapFromDescriptors.ts";
+import { generatePropertyShortcutToNameMapFromDescriptors } from "./generatePropertyShortcutToNameMapFromDescriptors.js";
 
 describe("generatePropertyShortcutToNameMapFromDescriptors", () => {
   it("should generate property shortcut to name map from descriptors", () => {

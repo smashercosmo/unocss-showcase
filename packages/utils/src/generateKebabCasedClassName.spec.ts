@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { generateKebabCasedClassName } from "./generateKebabCasedClassName.ts";
+import { generateKebabCasedClassName } from "./generateKebabCasedClassName.js";
 
 describe("generateKebabCasedClassName", () => {
   it("should generate kebab-cased selectors", () => {
@@ -13,7 +13,7 @@ describe("generateKebabCasedClassName", () => {
       `.areas__\\"one\\ one\\"\\ \\"two\\ two\\"\\ \\"three\\ three\\"`,
     ];
 
-    const result = unocssSelectors.map(selector => {
+    const result = unocssSelectors.map((selector) => {
       return generateKebabCasedClassName({
         selector,
         propertyShortcutToNameMap: {
