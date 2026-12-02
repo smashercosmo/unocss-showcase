@@ -47,6 +47,21 @@ export function kebabCaseToCamelCase(str: string): string {
   return str.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase());
 }
 
+const HTML_ENTITIES: Record<string, string> = { quot: '"', amp: "&" };
+
+/**
+ * Reverses what `generateKebabCasedClassName` and `outerHTML` did to a value:
+ * `&quot;side-bar_main&quot;` → `"side-bar main"`.
+ *
+ * Whitespace is always collapsed into a single `_`, so only single underscores
+ * are decoded: `var(--sidebar__width)` stays as it is.
+ */
+function decodeClassNameValue(value: string): string {
+  return value
+    .replace(/&(quot|amp);/g, (_, entity: string) => HTML_ENTITIES[entity]!)
+    .replace(/(?<!_)_(?!_)/g, " ");
+}
+
 export type Options = {
   components?: string[] | undefined;
 };
@@ -77,14 +92,20 @@ export function extract({ code, components }: { code: string } & Options) {
         continue;
       }
 
+      // Class names rendered by Box (runtime mode, e.g. Storybook):
+      // `md:grid-template-columns__200px_1fr` → `md:gridTemplateColumns__200px 1fr`
       if (name === "class") {
-        value
-          .trim()
-          .split(/\s+/)
-          .forEach((v) => {
-            const [propName = "", propValue] = v.split("__");
-            results.add(`${kebabCaseToCamelCase(propName)}__${propValue}`);
-          });
+        for (const className of value.trim().split(/\s+/)) {
+          // Split at the first `__` only: values may contain `__` themselves.
+          const separatorIndex = className.indexOf("__");
+          if (separatorIndex <= 0) continue;
+          const propName = className.slice(0, separatorIndex);
+          const propValue = decodeClassNameValue(
+            className.slice(separatorIndex + 2),
+          );
+          if (!propValue) continue;
+          results.add(`${kebabCaseToCamelCase(propName)}__${propValue}`);
+        }
         continue;
       }
 

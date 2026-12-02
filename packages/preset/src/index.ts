@@ -4,11 +4,7 @@ import {
   extractor,
   type Options as AttributifyOptions,
 } from "@unocss-box-component/extractor";
-import {
-  generateKebabCasedClassName,
-  generatePropertyShortcutToNameMapFromDescriptors,
-} from "@unocss-box-component/utils";
-import { toEscapedSelector } from "@unocss/core";
+import { generatePropertyShortcutToNameMapFromDescriptors } from "@unocss-box-component/utils";
 import { type Variant, type Preset } from "@unocss/core";
 import { variantAttributify } from "@unocss/preset-attributify";
 import { variantBreakpoints } from "@unocss/preset-mini/variants";
@@ -16,6 +12,7 @@ import * as os from "node:os";
 
 import { generateRulesFromDescriptors } from "./generateRulesFromDescriptors.ts";
 import { generateSafeListFromDescriptors } from "./generateSafeListFromDescriptors.ts";
+import { generateSelector } from "./generateSelector.ts";
 
 export type Options<Theme extends GenericTheme = GenericTheme> =
   AttributifyOptions & {
@@ -52,12 +49,11 @@ export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(
       descriptors: safelist,
     }),
     postprocess(utilities) {
-      utilities.selector = toEscapedSelector(
-        generateKebabCasedClassName({
-          selector: utilities.selector,
-          propertyShortcutToNameMap,
-        }),
-      );
+      utilities.selector = generateSelector({
+        selector: utilities.selector,
+        descriptors,
+        propertyShortcutToNameMap,
+      });
     },
   };
 }

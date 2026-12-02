@@ -1,4 +1,7 @@
+import { expect, waitFor } from "storybook/test";
+
 import preview from "#.storybook/preview";
+import { Box } from "#components/Box";
 import { Grid } from "#components/Grid";
 
 const children = (
@@ -46,7 +49,19 @@ const meta = preview
     component: Grid,
     parameters: {
       controls: {
-        include: ["asChild", "component", "inline", "align", "justify", "gap", "rowGap", "columnGap", "columns", "rows", "areas"],
+        include: [
+          "asChild",
+          "component",
+          "inline",
+          "align",
+          "justify",
+          "gap",
+          "rowGap",
+          "columnGap",
+          "columns",
+          "rows",
+          "areas",
+        ],
       },
     },
     args: {
@@ -72,5 +87,46 @@ export const Default = meta.story({
       if: { arg: "asChild", eq: true },
       table: { defaultValue: { summary: "section" } },
     },
+  },
+});
+
+/**
+ * Grid values are written in plain CSS syntax, spaces included: `columns`
+ * defines the tracks, `areas` names them, and children are placed with `area`.
+ */
+export const TemplateAreas = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Grid
+      data-component="Grid"
+      columns="120px minmax(0, 1fr)"
+      areas='"sidebar main" "footer footer"'
+      gap="sm"
+      inlineSize={360}
+    >
+      {(["sidebar", "main", "footer"] as const).map((area) => (
+        <Box
+          key={area}
+          data-component="Box"
+          area={area}
+          padding="sm"
+          backgroundColor="gray-600"
+          color="white"
+        >
+          {area}
+        </Box>
+      ))}
+    </Grid>
+  ),
+  play: async ({ canvas }) => {
+    const grid = canvas.getByText("sidebar").parentElement!;
+    await waitFor(() => {
+      expect(getComputedStyle(grid).gridTemplateAreas).toBe(
+        '"sidebar main" "footer footer"',
+      );
+      expect(getComputedStyle(grid).gridTemplateColumns).toMatch(/^120px /);
+      // `footer` spans both columns, so it's as wide as the whole grid.
+      expect(canvas.getByText("footer").offsetWidth).toBe(grid.offsetWidth);
+    });
   },
 });

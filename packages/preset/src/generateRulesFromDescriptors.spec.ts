@@ -137,6 +137,27 @@ describe("generateRulesFromDescriptors", () => {
     `);
   });
 
+  it("should treat integer px values like unitless numbers if isUnitlessNumberAShortcutForPixelValue option is true", () => {
+    const descriptors = {
+      margins: {
+        properties: ["margin"],
+        token: "space" as const,
+        values: [0, 1],
+        isUnitlessNumberAShortcutForPixelValue: true,
+      },
+    };
+    const result = ["margin__1px", "margin__0px", "margin__lg"].map((token) =>
+      generateRulesFromDescriptors(descriptors).map(([regex, matcher]) =>
+        matcher(token.match(regex)!, context),
+      ),
+    );
+    expect(result).toEqual([
+      [{ margin: "1px" }],
+      [{ margin: "0" }],
+      [{ margin: "var(--space__lg)" }],
+    ]);
+  });
+
   it("should generate token-values if token option is provided", () => {
     const property = "color";
     const descriptors = {
@@ -153,6 +174,26 @@ describe("generateRulesFromDescriptors", () => {
       [
         {
           "color": "var(--color__success-main)",
+        },
+      ]
+    `);
+  });
+
+  it("should kebab-case camelCased token names in CSS variables", () => {
+    const property = "borderRadius";
+    const descriptors = {
+      someDescriptor: {
+        properties: [property],
+        token: "borderRadius" as const,
+      },
+    };
+    const result = generateRulesFromDescriptors(descriptors).map(
+      ([regex, matcher]) => matcher(`${property}__md`.match(regex)!, context),
+    );
+    expect(result).toMatchInlineSnapshot(`
+      [
+        {
+          "border-radius": "var(--border-radius__md)",
         },
       ]
     `);

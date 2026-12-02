@@ -7,14 +7,19 @@ export function generateKebabCasedClassName({
   selector: string;
   propertyShortcutToNameMap: Record<string, string>;
 }) {
-  const [nameOrShortcut = "", ...rest] = selector.substring(1).split("__");
+  const [prefixedNameOrShortcut = "", ...rest] = selector
+    .substring(1)
+    .replace(/\\(.)/g, "$1")
+    .split("__");
+  const variantsLength = prefixedNameOrShortcut.lastIndexOf(":") + 1;
+  const variants = prefixedNameOrShortcut.slice(0, variantsLength);
+  const nameOrShortcut = prefixedNameOrShortcut.slice(variantsLength);
   const property = propertyShortcutToNameMap[nameOrShortcut] ?? nameOrShortcut;
 
-  return [`${camelCaseToKebabCase(property)}`]
+  return [`${variants}${camelCaseToKebabCase(property)}`]
     .concat(rest)
     .join("__")
-    .replace(/\\(.)/g, "$1")
     .replace(/\s*(,)\s*/g, "$1")
     .replace(/\s*(\/)\s*/g, "$1")
-    .replace(/\s+/g, "-");
+    .replace(/\s+/g, "_");
 }

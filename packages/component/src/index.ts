@@ -7,8 +7,10 @@ import type {
 } from "@unocss-box-component/types";
 
 import {
+  findDescriptorByPropertyName,
   generateKebabCasedClassName,
   generatePropertyShortcutToNameMapFromDescriptors,
+  getPropertyValueFromDescriptor,
 } from "@unocss-box-component/utils";
 import {
   cloneElement,
@@ -50,42 +52,6 @@ function toTypedEntries<K extends string, V>(
 ): Array<[K, V]> {
   if (!obj) return [];
   return Object.entries(obj) as Array<[K, V]>;
-}
-
-function findDescriptorByPropertyName<Theme extends GenericTheme>({
-  propertyName,
-  descriptors,
-}: {
-  propertyName: string;
-  descriptors: Record<string, Descriptor<Theme>>;
-}): Descriptor<Theme> | undefined {
-  return Object.values(descriptors).find(({ properties }) => {
-    return properties.some((property) => {
-      const { name } =
-        typeof property === "string" ? { name: property } : property;
-      const shortcut =
-        typeof property === "object" && "shortcut" in property
-          ? property.shortcut
-          : undefined;
-      return propertyName === name || propertyName === shortcut;
-    });
-  });
-}
-
-function getPropertyValueFromDescriptor<Theme extends GenericTheme>({
-  descriptor,
-  value,
-}: {
-  descriptor: Descriptor<Theme>;
-  value: string | number;
-}) {
-  const { token, values, isUnitlessNumberAShortcutForPixelValue } = descriptor;
-  const isExplicitlyDefinedValue = values?.map(String).includes(String(value));
-  return token || isExplicitlyDefinedValue
-    ? String(value)
-    : isUnitlessNumberAShortcutForPixelValue
-      ? String(parseFloat(String(value)))
-      : String(value);
 }
 
 function buildStylesAndFilterProps<
@@ -136,10 +102,7 @@ function buildStylesAndFilterProps<
         generateKebabCasedClassName({
           propertyShortcutToNameMap,
           selector: `.${breakpoint}:${propertyShortcutToNameMap[prop] ?? prop}__${getPropertyValueFromDescriptor(
-            {
-              descriptor,
-              value,
-            },
+            { descriptor, value },
           )}`,
         }),
       );
@@ -153,10 +116,7 @@ function buildStylesAndFilterProps<
           generateKebabCasedClassName({
             propertyShortcutToNameMap,
             selector: `.${propertyShortcutToNameMap[key] ?? key}__${getPropertyValueFromDescriptor(
-              {
-                descriptor,
-                value,
-              },
+              { descriptor, value },
             )}`,
           }),
         );

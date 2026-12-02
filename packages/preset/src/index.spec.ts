@@ -88,7 +88,7 @@ it("should generate correct CSS", async () => {
     .padding-block__xs{padding-block:var(--space__xs);}
     .padding-block-start__xs{padding-block-start:var(--space__xs);}
     .padding-block-end__xs{padding-block-end:var(--space__xs);}
-    .border-radius__md{border-radius:var(--borderRadius__md);}
+    .border-radius__md{border-radius:var(--border-radius__md);}
     .flex-direction__column{flex-direction:column;}
     .display__contents{display:contents;}
     .overflow__hidden{overflow:hidden;}
@@ -160,13 +160,13 @@ it("should generate correct CSS for grid properties", async () => {
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
     .display__grid{display:grid;}
-    .grid-template-columns__200px-minmax\\(900px\\,1fr\\)-100px{grid-template-columns:200px minmax(900px, 1fr) 100px;}
+    .grid-template-columns__200px_minmax\\(900px\\,1fr\\)_100px{grid-template-columns:200px minmax(900px, 1fr) 100px;}
     .grid-template-columns__repeat\\(3\\,1fr\\){grid-template-columns:repeat(3, 1fr);}
     .grid-template-rows__repeat\\(10\\,18rem\\){grid-template-rows:repeat(10, 18rem);}
     .grid-auto-rows__1fr{grid-auto-rows:1fr;}
     .grid-column__1\\/-1{grid-column:1 / -1;}
     .grid-column__1\\/1{grid-column:1 / 1;}
-    .grid-row__span-2{grid-row:span 2;}
+    .grid-row__span_2{grid-row:span 2;}
     .flex__1{flex:1;}"
   `);
 });
@@ -730,13 +730,73 @@ it("should generate correct CSS for Grid component", async () => {
   `);
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
-    .grid-template-columns__200px-1fr-200px{grid-template-columns:200px 1fr 200px;}
-    .grid-template-areas__\\"header-header\\"-\\"content-content\\"-\\"footer-footer\\"{grid-template-areas:"header header" "content content" "footer footer";}
-    .grid-template-rows__100px-50px{grid-template-rows:100px 50px;}
+    .grid-template-columns__200px_1fr_200px{grid-template-columns:200px 1fr 200px;}
+    .grid-template-areas__\\"header_header\\"_\\"content_content\\"_\\"footer_footer\\"{grid-template-areas:"header header" "content content" "footer footer";}
+    .grid-template-rows__100px_50px{grid-template-rows:100px 50px;}
     .grid-auto-rows__auto{grid-auto-rows:auto;}
     .grid-column__1{grid-column:1;}
     .grid-area__header{grid-area:header;}
     .grid-row__1\\/-1{grid-row:1 / -1;}"
+  `);
+});
+
+it("should generate one class for 300 and 300px, and resolve responsive shortcuts", async () => {
+  const uno = await createGenerator({
+    theme,
+    presets: [
+      presetBoxComponent({
+        descriptors,
+        components: ["Box"],
+      }),
+    ],
+  });
+  const output = await uno.generate(`
+    <Box
+      inlineSize={300}
+      inlineSize="300px"
+      md:inlineSize="-8px"
+      inset="0px"
+      inset={0}
+      margin="1px"
+      margin={1}
+      md:direction="row"
+      md:columns="1fr 2fr"
+    />
+  `);
+  expect(output.css).toMatchInlineSnapshot(`
+    "/* layer: default */
+    .margin__1{margin:1px;}
+    .inline-size__300{inline-size:300px;}
+    .inset__0{inset:0;}
+    @media (min-width: 48em){
+    .md\\:flex-direction__row{flex-direction:row;}
+    .md\\:grid-template-columns__1fr_2fr{grid-template-columns:1fr 2fr;}
+    .md\\:inline-size__-8{inline-size:-8px;}
+    }"
+  `);
+});
+
+it("should generate CSS from class names rendered by Box (runtime mode)", async () => {
+  const uno = await createGenerator({
+    theme,
+    presets: [
+      presetBoxComponent({
+        descriptors,
+        components: ["Grid"],
+      }),
+    ],
+  });
+  // What `@unocss/runtime` sees: the `outerHTML` of an element rendered by Box.
+  const output = await uno.generate(
+    `<div data-component="Grid" class="grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__&quot;side-bar_main&quot;_&quot;footer_footer&quot; grid-row__1/-1"></div>`,
+  );
+  expect(output.css).toMatchInlineSnapshot(`
+    "/* layer: default */
+    .grid-template-columns__200px_minmax\\(900px\\,1fr\\)_100px{grid-template-columns:200px minmax(900px,1fr) 100px;}
+    .grid-row__1\\/-1{grid-row:1/-1;}
+    @media (min-width: 48em){
+    .md\\:grid-template-areas__\\"side-bar_main\\"_\\"footer_footer\\"{grid-template-areas:"side-bar main" "footer footer";}
+    }"
   `);
 });
 
@@ -754,6 +814,6 @@ it("should handle backticks in expressions", async () => {
   );
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
-    .grid-template-areas__\\"header-header\\"-\\"content-content\\"-\\"footer-footer\\"{grid-template-areas:"header header" "content content" "footer footer";}"
+    .grid-template-areas__\\"header_header\\"_\\"content_content\\"_\\"footer_footer\\"{grid-template-areas:"header header" "content content" "footer footer";}"
   `);
 });

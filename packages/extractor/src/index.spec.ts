@@ -187,4 +187,20 @@ describe("Extractor", () => {
       ]
     `);
   });
+
+  it("should decode class names rendered by Box back to prop values", () => {
+    // `@unocss/runtime` passes `outerHTML`, where attribute values are HTML-escaped.
+    const result = extract({
+      code: `<div data-component="Grid" class="card grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__&quot;side-bar_main&quot; inline-size__var(--sidebar__width) grid-row__1/-1 grid-area__"></div>`,
+      components: ["Grid"],
+    });
+    expect(result).toMatchInlineSnapshot(`
+      [
+        "gridTemplateColumns__200px minmax(900px,1fr) 100px",
+        "md:gridTemplateAreas__"side-bar main"",
+        "inlineSize__var(--sidebar__width)",
+        "gridRow__1/-1",
+      ]
+    `);
+  });
 });

@@ -25,7 +25,35 @@ it("should generate correct class names for shortcuts", () => {
     ),
   );
   expect(output).toMatchInlineSnapshot(
-    `"<div class="grid-template-areas__&quot;header-header&quot;-&quot;content-content&quot;-&quot;footer-footer&quot; grid-area__header grid-template-columns__200px-1fr-200px grid-template-rows__100px-50px grid-auto-rows__auto">Hello</div>"`,
+    `"<div class="grid-template-areas__&quot;header_header&quot;_&quot;content_content&quot;_&quot;footer_footer&quot; grid-area__header grid-template-columns__200px_1fr_200px grid-template-rows__100px_50px grid-auto-rows__auto">Hello</div>"`,
+  );
+});
+
+it("should render the same class for 300 and 300px, and keep other units", () => {
+  const output = renderToStaticMarkup(
+    createElement(Box, {
+      blockSize: "100px",
+      maxInlineSize: "40rem",
+      inlineSize: 300,
+      "md:minInlineSize": "50%",
+      "md:minBlockSize": "300px",
+    }),
+  );
+  expect(output).toBe(
+    `<div class="block-size__100 max-inline-size__40rem inline-size__300 md:min-inline-size__50% md:min-block-size__300"></div>`,
+  );
+});
+
+it("should encode whitespace in values as underscores", () => {
+  const output = renderToStaticMarkup(
+    createElement(Box, {
+      columns: "200px   minmax(900px, 1fr) 100px",
+      row: "1 / -1",
+      areas: '"side-bar main"',
+    }),
+  );
+  expect(output).toBe(
+    `<div class="grid-template-columns__200px_minmax(900px,1fr)_100px grid-row__1/-1 grid-template-areas__&quot;side-bar_main&quot;"></div>`,
   );
 });
 
