@@ -5,6 +5,12 @@
       "command": "codegraph",
       "args": ["serve", "--mcp"],
       "alwaysLoad": true
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "pnpm",
+      "args": ["dlx", "chrome-devtools-mcp@1.12.0"],
+      "env": {}
     }
   }
 }

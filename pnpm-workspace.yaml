@@ -48,4 +48,5 @@ catalogs:
     "@whitespace/storybook-addon-html": ^9.0.0
 
 patchedDependencies:
+  "@storybook/react@11.0.0": patches/@storybook__react@11.0.0.patch
   "@whitespace/storybook-addon-html@9.0.0": patches/@whitespace__storybook-addon-html@9.0.0.patch

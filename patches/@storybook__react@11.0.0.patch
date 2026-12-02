@@ -1,0 +1,22 @@
+diff --git a/dist/_node-chunks/chunk-ZGMTV3ZQ.js b/dist/_node-chunks/chunk-ZGMTV3ZQ.js
+index 718d8aa6e3ccb16bc2a7636d6d023969a5470984..65d3ee0f00c6354df4fddb92991341bb5405a1ff 100644
+--- a/dist/_node-chunks/chunk-ZGMTV3ZQ.js
++++ b/dist/_node-chunks/chunk-ZGMTV3ZQ.js
+@@ -5121,7 +5121,7 @@ var ComponentMetaProject = class extends ProgramBackedProject {
+     let allFiles = entries.flatMap(
+       (entry) => entry.component?.path ? [entry.storyPath, entry.component.path] : [entry.storyPath]
+     );
+-    this.files.ensureFiles(allFiles), this.files.ensureFresh(allFiles);
++    this.files.ensureFiles(allFiles), this.files.ensureFresh([...allFiles, ...this.getSourceFilePaths()]);
+     let program = this.service.getProgram();
+     program && extractEntries(
+       {
+@@ -5153,7 +5153,7 @@ var WARMUP_DELAY_MS = 100, NativeComponentMetaProject = class extends NativeProj
+     let allFiles = entries.flatMap(
+       (entry) => entry.component?.path ? [entry.storyPath, entry.component.path] : [entry.storyPath]
+     );
+-    this.ensureFiles(allFiles), this.ensureFresh(allFiles);
++    this.ensureFiles(allFiles), this.ensureFresh([...allFiles, ...this.getSourceFilePaths()]);
+     try {
+       extractEntries(
+         {

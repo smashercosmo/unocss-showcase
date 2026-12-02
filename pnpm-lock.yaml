@@ -292,6 +292,7 @@ catalogs:
       version: 19.3.1
 
 patchedDependencies:
+  '@storybook/react@11.0.0': 0d80abb293cd45eea708395565e39ab639f951f08a49a470cc15f750d610e03c
   '@whitespace/storybook-addon-html@9.0.0': a3fe864cf76984a2a27aa738587d65f136ebc7e778bb01a2562ad8a0941b8a8e
 
 importers:
@@ -4181,7 +4182,7 @@ snapshots:
   '@storybook/react-vite@11.0.0(@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.0-beta))(react-docgen@8.0.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(typescript@7.1.0-beta)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@storybook/builder-vite': 11.0.0(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@storybook/react': 11.0.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.0-beta))(react-docgen@8.0.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(typescript@7.1.0-beta)
+      '@storybook/react': 11.0.0(patch_hash=0d80abb293cd45eea708395565e39ab639f951f08a49a470cc15f750d610e03c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.0-beta))(react-docgen@8.0.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(typescript@7.1.0-beta)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       storybook: 11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1)
@@ -4195,7 +4196,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@storybook/react@11.0.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.0-beta))(react-docgen@8.0.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(typescript@7.1.0-beta)':
+  '@storybook/react@11.0.0(patch_hash=0d80abb293cd45eea708395565e39ab639f951f08a49a470cc15f750d610e03c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@7.1.0-beta))(react-docgen@8.0.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.9.6)(react@19.3.1))(typescript@7.1.0-beta)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
