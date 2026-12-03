@@ -29,6 +29,16 @@ export type ClassNameScheme = {
    * `undefined` when the utility isn't a style prop.
    */
   fromUtility(utility: string): string | undefined;
+  /**
+   * The utility of a class Box rendered, for UnoCSS to match against the
+   * preset's rules: `md:grid-template-columns__1fr_2fr` →
+   * `md:gridTemplateColumns__1fr 2fr`.
+   *
+   * `undefined` for any class that isn't exactly what Box would render for a
+   * style prop (`card__title`, `gridTemplateColumns__1fr`), so it's safe to ask
+   * about every class of every element.
+   */
+  fromClassName(className: string): string | undefined;
 };
 
 const SEPARATOR = "__";
@@ -94,25 +104,32 @@ export function createClassNameScheme<Theme extends GenericTheme>({
       return { className: classNames.join(" "), rest };
     },
 
-    fromUtility(utility) {
-      const parts = splitAtSeparator(utility);
-      if (!parts) return undefined;
+    fromUtility,
 
-      const encoded = encode(...parts);
-      return encoded.kind === "className" ? encoded.className : undefined;
+    fromClassName(className) {
+      const utility = decode(className);
+      // A class of the scheme is one that encodes back to itself.
+      return utility !== undefined && fromUtility(utility) === className
+        ? utility
+        : undefined;
     },
   };
+
+  function fromUtility(utility: string): string | undefined {
+    const parts = splitAtSeparator(utility);
+    if (!parts) return undefined;
+
+    const encoded = encode(...parts);
+    return encoded.kind === "className" ? encoded.className : undefined;
+  }
 }
 
 /**
- * The utility of a class name Box rendered, for UnoCSS to match against the
- * preset's rules: `md:grid-template-columns__1fr_2fr` →
- * `md:gridTemplateColumns__1fr 2fr`. `undefined` when it isn't of the scheme.
- *
- * Needs no descriptors: whitespace is always encoded as a single `_`, so only
- * single underscores are decoded and `var(--sidebar__width)` stays as it is.
+ * Reverses the encoding without checking the property. Whitespace is always
+ * encoded as a single `_`, so only single underscores are decoded and
+ * `var(--sidebar__width)` stays as it is.
  */
-export function decodeClassName(className: string): string | undefined {
+function decode(className: string): string | undefined {
   const parts = splitAtSeparator(className);
   if (!parts) return undefined;
 
@@ -158,9 +175,15 @@ function splitAtSeparator(str: string): [string, string] | undefined {
 /**
  * Spaces around `,` and `/` are dropped and the remaining whitespace becomes
  * `_`. (`_` and not `-`, because CSS values contain hyphens, as in `1 / -1`.)
+ *
+ * Double quotes become single quotes, which CSS reads the same: when a class
+ * changes in place, `@unocss/runtime` writes `class="…"` without escaping it,
+ * so a `"` would end the attribute early. A value that already contains a `'`
+ * keeps its `"`.
  */
 function encodeValue(value: string): string {
-  return value.replace(/\s*([,/])\s*/g, "$1").replace(/\s+/g, "_");
+  const quoted = value.includes("'") ? value : value.replaceAll('"', "'");
+  return quoted.replace(/\s*([,/])\s*/g, "$1").replace(/\s+/g, "_");
 }
 
 function kebabCaseToCamelCase(str: string): string {

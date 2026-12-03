@@ -731,7 +731,7 @@ it("should generate correct CSS for Grid component", async () => {
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
     .grid-template-columns__200px_1fr_200px{grid-template-columns:200px 1fr 200px;}
-    .grid-template-areas__\\"header_header\\"_\\"content_content\\"_\\"footer_footer\\"{grid-template-areas:"header header" "content content" "footer footer";}
+    .grid-template-areas__\\'header_header\\'_\\'content_content\\'_\\'footer_footer\\'{grid-template-areas:"header header" "content content" "footer footer";}
     .grid-template-rows__100px_50px{grid-template-rows:100px 50px;}
     .grid-auto-rows__auto{grid-auto-rows:auto;}
     .grid-column__1{grid-column:1;}
@@ -788,14 +788,14 @@ it("should generate CSS from class names rendered by Box (runtime mode)", async 
   });
   // What `@unocss/runtime` sees: the `outerHTML` of an element rendered by Box.
   const output = await uno.generate(
-    `<div data-component="Grid" class="grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__&quot;side-bar_main&quot;_&quot;footer_footer&quot; grid-row__1/-1"></div>`,
+    `<div class="grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__'side-bar_main'_'footer_footer' grid-row__1/-1"></div>`,
   );
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
     .grid-template-columns__200px_minmax\\(900px\\,1fr\\)_100px{grid-template-columns:200px minmax(900px,1fr) 100px;}
     .grid-row__1\\/-1{grid-row:1/-1;}
     @media (min-width: 48em){
-    .md\\:grid-template-areas__\\"side-bar_main\\"_\\"footer_footer\\"{grid-template-areas:"side-bar main" "footer footer";}
+    .md\\:grid-template-areas__\\'side-bar_main\\'_\\'footer_footer\\'{grid-template-areas:'side-bar main' 'footer footer';}
     }"
   `);
 });
@@ -814,6 +814,6 @@ it("should handle backticks in expressions", async () => {
   );
   expect(output.css).toMatchInlineSnapshot(`
     "/* layer: default */
-    .grid-template-areas__\\"header_header\\"_\\"content_content\\"_\\"footer_footer\\"{grid-template-areas:"header header" "content content" "footer footer";}"
+    .grid-template-areas__\\'header_header\\'_\\'content_content\\'_\\'footer_footer\\'{grid-template-areas:"header header" "content content" "footer footer";}"
   `);
 });

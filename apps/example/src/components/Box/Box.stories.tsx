@@ -23,9 +23,6 @@ export const Default = meta.story({
   args: {
     children: "Hello world",
   },
-  render(props) {
-    return <Box data-component="Box" {...props} />;
-  },
 });
 
 // The stories below render fixed JSX, so their controls would do nothing.
@@ -41,7 +38,6 @@ export const Sizes = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Box
-      data-component="Box"
       blockSize="100px"
       inlineSize={240}
       padding="md"
@@ -68,7 +64,6 @@ export const Rounded = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Box
-      data-component="Box"
       borderRadius="lg"
       padding="lg"
       backgroundColor="blue-700"
@@ -94,7 +89,6 @@ export const Breakpoints = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Box
-      data-component="Box"
       padding="sm"
       md:padding="lg"
       xxl:padding="2xl"

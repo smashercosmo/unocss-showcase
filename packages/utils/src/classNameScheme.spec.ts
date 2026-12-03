@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   createClassNameScheme,
-  decodeClassName,
   toUtility,
   utilityPattern,
 } from "./classNameScheme.js";
@@ -21,14 +20,14 @@ describe("fromProps", () => {
         padding: "lg",
         "md:columns": "1fr 2fr",
         id: "main",
-        "data-component": "Box",
+        "data-testid": "card",
         onClick,
         children: "Hello",
         color: undefined,
       }),
     ).toEqual({
       className: "padding__lg md:grid-template-columns__1fr_2fr",
-      rest: { id: "main", "data-component": "Box", onClick, children: "Hello" },
+      rest: { id: "main", "data-testid": "card", onClick, children: "Hello" },
     });
   });
 
@@ -65,7 +64,7 @@ describe("fromProps", () => {
     expect(className.split(" ")).toEqual([
       "grid-template-columns__200px_minmax(900px,1fr)_100px",
       "grid-row__1/-1",
-      'grid-template-areas__"side-bar_main"',
+      "grid-template-areas__'side-bar_main'",
       "inline-size__300",
       "block-size__300",
       "max-inline-size__40rem",
@@ -74,6 +73,19 @@ describe("fromProps", () => {
       "grid-column__300px",
       "margin__0",
       "padding__lg",
+    ]);
+  });
+});
+
+describe("quotes", () => {
+  it("should write double quotes as single quotes, unless the value has one", () => {
+    expect(
+      ['"a b" "c d"', `"don't"`].map(
+        (areas) => scheme.fromProps({ areas }).className,
+      ),
+    ).toEqual([
+      "grid-template-areas__'a_b'_'c_d'",
+      `grid-template-areas__"don't"`,
     ]);
   });
 });
@@ -106,29 +118,38 @@ describe("fromUtility", () => {
   });
 });
 
-describe("decodeClassName", () => {
+describe("fromClassName", () => {
   it("should turn a class name back into its utility", () => {
     expect(
       [
         "md:grid-template-columns__200px_minmax(900px,1fr)_100px",
-        'grid-template-areas__"side-bar_main"',
+        "grid-template-areas__'side-bar_main'",
         "inline-size__var(--sidebar__width)",
         "xxl:border-start-end-radius__lg",
-      ].map((className) => decodeClassName(className)),
+      ].map((className) => scheme.fromClassName(className)),
     ).toEqual([
       "md:gridTemplateColumns__200px minmax(900px,1fr) 100px",
-      'gridTemplateAreas__"side-bar main"',
+      "gridTemplateAreas__'side-bar main'",
       "inlineSize__var(--sidebar__width)",
       "xxl:borderStartEndRadius__lg",
     ]);
   });
 
-  it("should return undefined for class names that aren't of the scheme", () => {
+  it("should return undefined for any class Box wouldn't render", () => {
     expect(
-      ["card", "grid-area__", "__lg"].map((className) =>
-        decodeClassName(className),
-      ),
-    ).toEqual([undefined, undefined, undefined]);
+      [
+        "card",
+        "grid-area__",
+        "__lg",
+        // Not a style property.
+        "card__title",
+        // Not the class Box renders: it drops `px` and kebab-cases.
+        "padding__300px",
+        "gridTemplateColumns__1fr",
+        // Not a breakpoint.
+        "huge:padding__lg",
+      ].map((className) => scheme.fromClassName(className)),
+    ).toEqual(Array(7).fill(undefined));
   });
 });
 
@@ -196,7 +217,7 @@ describe("round trip", () => {
   it("should decode every class name Box renders back to the same class name", () => {
     const mismatches = cases.flatMap(({ prop, value }) => {
       const { className } = scheme.fromProps({ [prop]: value });
-      const utility = decodeClassName(className);
+      const utility = scheme.fromClassName(className);
       const roundTripped = utility && scheme.fromUtility(utility);
       return roundTripped === className
         ? []

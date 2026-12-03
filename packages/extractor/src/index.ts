@@ -1,6 +1,6 @@
 import type { Extractor } from "@unocss/core";
 
-import { decodeClassName, toUtility } from "@unocss-box-component/utils";
+import { toUtility, type ClassNameScheme } from "@unocss-box-component/utils";
 
 const SPACES = String.raw`\s*`;
 const COMPONENT_NAME = `[a-zA-Z][a-zA-Z]*`;
@@ -59,24 +59,30 @@ function decodeHtmlEntities(value: string): string {
 }
 
 export type Options = {
+  /**
+   * The JSX tags whose attributes are read as style props. Without it, the
+   * attributes of every element are read.
+   */
   components?: string[] | undefined;
+  /**
+   * Reads the class names Box rendered, on every element (runtime mode).
+   * Without it, `class` attributes are ignored.
+   */
+  classNameScheme?: Pick<ClassNameScheme, "fromClassName"> | undefined;
 };
 
-export function extract({ code, components }: { code: string } & Options) {
+export function extract({
+  code,
+  components,
+  classNameScheme,
+}: { code: string } & Options) {
   const results = new Set<string>();
   let elementMatch: RegExpExecArray | null = null;
   while ((elementMatch = ELEMENT_RE.exec(code)) !== null) {
     let attributeMatch: RegExpExecArray | null = null;
     const { name: component = "", attributes = "" } = elementMatch.groups ?? {};
 
-    if (
-      components &&
-      !components.includes(component) &&
-      !new RegExp(
-        `data-component=(["'\`])\\s*(${components.join("|")})\\s*\\1`,
-      ).test(attributes)
-    )
-      continue;
+    const isComponent = !components || components.includes(component);
 
     while ((attributeMatch = ATTRIBUTE_RE.exec(attributes)) !== null) {
       const { name = "" } = attributeMatch.groups ?? {};
@@ -84,19 +90,21 @@ export function extract({ code, components }: { code: string } & Options) {
       const isExpression = value.startsWith("{");
       value = value.slice(1, -1).trim();
 
-      if (name === "data-component") {
-        continue;
-      }
-
-      // Class names rendered by Box (runtime mode, e.g. Storybook):
-      // `md:grid-template-columns__200px_1fr` → `md:gridTemplateColumns__200px 1fr`
+      // Class names rendered by Box (runtime mode, e.g. Storybook), on any
+      // element: `md:grid-template-columns__200px_1fr` →
+      // `md:gridTemplateColumns__200px 1fr`. The scheme skips other classes.
       if (name === "class") {
+        if (!classNameScheme) continue;
         for (const className of decodeHtmlEntities(value).split(/\s+/)) {
-          const utility = decodeClassName(className);
+          const utility = classNameScheme.fromClassName(className);
           if (utility) results.add(utility);
         }
         continue;
       }
+
+      // Every attribute of a component is a candidate style prop: the rules
+      // only match those that are.
+      if (!isComponent) continue;
 
       if (!isExpression) {
         results.add(toUtility(name, value));
@@ -127,11 +135,11 @@ export function extract({ code, components }: { code: string } & Options) {
 }
 
 /* istanbul ignore start */
-export function extractor({ components }: Options = {}): Extractor {
+export function extractor(options: Options = {}): Extractor {
   return {
     name: "extractor",
     extract({ code }) {
-      return extract({ code, components });
+      return extract({ code, ...options });
     },
   };
 }

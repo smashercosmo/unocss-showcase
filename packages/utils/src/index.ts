@@ -1,6 +1,5 @@
 export {
   createClassNameScheme,
-  decodeClassName,
   toUtility,
   utilityPattern,
   type ClassNameScheme,

@@ -25,7 +25,7 @@ it("should generate correct class names for shortcuts", () => {
     ),
   );
   expect(output).toMatchInlineSnapshot(
-    `"<div class="grid-template-areas__&quot;header_header&quot;_&quot;content_content&quot;_&quot;footer_footer&quot; grid-area__header grid-template-columns__200px_1fr_200px grid-template-rows__100px_50px grid-auto-rows__auto">Hello</div>"`,
+    `"<div class="grid-template-areas__&#x27;header_header&#x27;_&#x27;content_content&#x27;_&#x27;footer_footer&#x27; grid-area__header grid-template-columns__200px_1fr_200px grid-template-rows__100px_50px grid-auto-rows__auto">Hello</div>"`,
   );
 });
 
@@ -53,7 +53,7 @@ it("should encode whitespace in values as underscores", () => {
     }),
   );
   expect(output).toBe(
-    `<div class="grid-template-columns__200px_minmax(900px,1fr)_100px grid-row__1/-1 grid-template-areas__&quot;side-bar_main&quot;"></div>`,
+    `<div class="grid-template-columns__200px_minmax(900px,1fr)_100px grid-row__1/-1 grid-template-areas__&#x27;side-bar_main&#x27;"></div>`,
   );
 });
 

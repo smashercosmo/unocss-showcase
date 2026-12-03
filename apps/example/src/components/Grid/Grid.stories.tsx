@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 
 import preview from "#.storybook/preview";
@@ -6,31 +7,13 @@ import { Grid } from "#components/Grid";
 
 const children = (
   <>
-    <Grid
-      data-component="Grid"
-      row="1 / -1"
-      column="1"
-      padding="sm"
-      backgroundColor="gray-600"
-    >
+    <Grid row="1 / -1" column="1" padding="sm" backgroundColor="gray-600">
       Hello
     </Grid>
-    <Grid
-      data-component="Grid"
-      row="1 / -1"
-      column="2"
-      padding="sm"
-      backgroundColor="gray-600"
-    >
+    <Grid row="1 / -1" column="2" padding="sm" backgroundColor="gray-600">
       Hello
     </Grid>
-    <Grid
-      data-component="Grid"
-      row="1 / -1"
-      column="3"
-      padding="sm"
-      backgroundColor="gray-600"
-    >
+    <Grid row="1 / -1" column="3" padding="sm" backgroundColor="gray-600">
       Hello
     </Grid>
   </>
@@ -71,7 +54,7 @@ const meta = preview
     },
     render: ({ component = "section", ...rest }) => {
       return (
-        <Grid {...rest} data-component="Grid">
+        <Grid {...rest}>
           {rest.asChild && component ? components[component] : children}
         </Grid>
       );
@@ -98,7 +81,6 @@ export const TemplateAreas = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Grid
-      data-component="Grid"
       columns="120px minmax(0, 1fr)"
       areas='"sidebar main" "footer footer"'
       gap="sm"
@@ -107,7 +89,6 @@ export const TemplateAreas = meta.story({
       {(["sidebar", "main", "footer"] as const).map((area) => (
         <Box
           key={area}
-          data-component="Box"
           area={area}
           padding="sm"
           backgroundColor="gray-600"
@@ -130,3 +111,53 @@ export const TemplateAreas = meta.story({
     });
   },
 });
+
+/**
+ * `areas` can change after the first render: the button moves the sidebar to
+ * the other side, and the grid's class changes on the same element.
+ */
+export const SwappingAreas = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <SwappableSidebar />,
+  play: async ({ canvas, userEvent }) => {
+    const grid = canvas.getByText("sidebar").parentElement!;
+    await waitFor(() => {
+      expect(getComputedStyle(grid).gridTemplateAreas).toBe('"sidebar main"');
+    });
+
+    await userEvent.click(canvas.getByRole("button", { name: "Swap sides" }));
+
+    await waitFor(() => {
+      expect(getComputedStyle(grid).gridTemplateAreas).toBe('"main sidebar"');
+    });
+  },
+});
+
+function SwappableSidebar() {
+  const [swapped, setSwapped] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setSwapped((value) => !value)}>
+        Swap sides
+      </button>
+      <Grid
+        columns="1fr 1fr"
+        areas={swapped ? '"main sidebar"' : '"sidebar main"'}
+        gap="sm"
+        inlineSize={360}
+      >
+        {(["sidebar", "main"] as const).map((area) => (
+          <Box
+            key={area}
+            area={area}
+            padding="sm"
+            backgroundColor="gray-600"
+            color="white"
+          >
+            {area}
+          </Box>
+        ))}
+      </Grid>
+    </>
+  );
+}

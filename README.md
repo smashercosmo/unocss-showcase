@@ -426,12 +426,15 @@ Class names follow one scheme, `{breakpoint:}{css-property}__{value}`:
 | `columns="repeat(3, 1fr)"`                | `grid-template-columns__repeat(3,1fr)`                 |
 | `row="1 / -1"`                            | `grid-row__1/-1`                                       |
 | `inlineSize="300px"`, `inlineSize={300}`  | `inline-size__300`                                     |
-| `areas='"header header" "footer footer"'` | `grid-template-areas__"header_header"_"footer_footer"` |
+| `areas='"header header" "footer footer"'` | `grid-template-areas__'header_header'_'footer_footer'` |
 
 Shortcuts resolve to the full property name, spaces around `,` and `/` are
 removed, and the remaining whitespace becomes `_`, the same convention UnoCSS
 and Tailwind use for arbitrary values. (It's `_` and not `-` because CSS values
 contain hyphens, as in `1 / -1`, so a `-` couldn't be turned back into a space.)
+Double quotes become single quotes, which CSS reads the same, so that a class
+name never contains a `"`: it would end the `class="…"` attribute it sits in.
+Only a value that already contains a `'`, such as `'"don't"'`, keeps its `"`.
 The names are deterministic, with no hashes, so they're easy to read in
 DevTools and stay identical between server and client rendering.
 
@@ -449,11 +452,11 @@ presetBoxComponent({
 });
 ```
 
-| Option        | Type                         | Description                                                                                                                                                    |
-| ------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `descriptors` | `Record<string, Descriptor>` | **Required.** The same object you pass to `createBoxComponent`. The preset throws if it's missing.                                                             |
-| `components`  | `string[]`                   | Names of the JSX tags to extract props from. Without it, the attributes of **every** element are scanned, so a plain `<div color="…">` would generate CSS too. |
-| `safelist`    | `Descriptor[]`               | Descriptors whose values are always generated, whether they appear in the source or not. See [Safelist](#safelist).                                            |
+| Option        | Type                         | Description                                                                                                                                                                                                                                            |
+| ------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `descriptors` | `Record<string, Descriptor>` | **Required.** The same object you pass to `createBoxComponent`. The preset throws if it's missing.                                                                                                                                                     |
+| `components`  | `string[]`                   | Names of the JSX tags whose attributes are read as props. Without it, the attributes of **every** element are read, so a plain `<div color="…">` would generate CSS too. Class names (see [Runtime mode](#runtime-mode-storybook)) don't depend on it. |
+| `safelist`    | `Descriptor[]`               | Descriptors whose values are always generated, whether they appear in the source or not. See [Safelist](#safelist).                                                                                                                                    |
 
 The theme isn't a preset option. Pass it to UnoCSS itself
 (`defineConfig({ theme })`), where the preset reads `breakpoints` and token
@@ -528,15 +531,15 @@ await initUnocssRuntime({
 ```
 
 In the DOM there is no `<Box>` tag anymore, only
-`<div class="padding__lg">`. For the extractor to find these elements:
+`<div class="padding__lg">`, so the extractor reads the props back from class
+names, on every element. It turns `_` back into spaces, so
+`grid-template-areas__'side_main'` becomes `grid-template-areas: 'side main'`.
 
-1. Give them a `data-component="Box"` attribute (`Box` passes it through). The
-   extractor treats any element whose `data-component` matches an entry of
-   `components` as that component.
-2. The extractor then reads the props back from the element's class names: it
-   turns `_` back into spaces and decodes the HTML entities of `outerHTML`, so
-   `grid-template-areas__&quot;side_main&quot;` becomes
-   `grid-template-areas: "side main"`.
+Only a class that is exactly what `Box` renders for a style prop is read:
+`card__title` (not a style property) and `padding__300px` (`Box` renders
+`padding__300`) are skipped. `components` plays no part in this. It's still
+worth passing in runtime mode, where it keeps the attributes of plain DOM
+elements, such as `<textarea rows="4">`, from being read as props.
 
 > [!NOTE]
 > In runtime mode, a single literal `_` inside a value is read back as a space
@@ -813,6 +816,11 @@ The extractor was inspired by UnoCSS's attributify mode, but works differently:
   `padding={compact ? "sm" : "lg"}` over building values at runtime.
 - **Unknown tags are skipped.** If a wrapper component isn't listed in
   `components`, its props produce no CSS.
+- **Hand-written classes can match.** Class names are read on every element
+  (in the DOM, and in HTML, Vue or Svelte files; JSX's `className` isn't read),
+  so a class that is exactly a style prop's class, like `display__none`, gets
+  that CSS wherever it's used. Other `__` classes, like `card__title`, are
+  ignored.
 - **No `2xl` breakpoint.** `2xl:padding` can't be written in JSX, and spreading
   it (`{...{ "2xl:padding": "lg" }}`) type-checks but hides it from the
   extractor, so no CSS is generated. Name the breakpoint `xxl` (see

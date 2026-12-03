@@ -16,6 +16,7 @@ export default defineMain({
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
     "@whitespace/storybook-addon-html",
+    "@storybook/addon-vitest",
   ],
   framework: "@storybook/react-vite",
   features: {

@@ -2,7 +2,7 @@ import type { Descriptor, GenericTheme } from "@unocss-box-component/types";
 
 import {
   extractor,
-  type Options as AttributifyOptions,
+  type Options as ExtractorOptions,
 } from "@unocss-box-component/extractor";
 import {
   createClassNameScheme,
@@ -17,11 +17,13 @@ import * as os from "node:os";
 
 import { generateSelector } from "./generateSelector.ts";
 
-export type Options<Theme extends GenericTheme = GenericTheme> =
-  AttributifyOptions & {
-    descriptors: Record<string, Descriptor<Theme>>;
-    safelist?: Descriptor<Theme>[];
-  };
+export type Options<Theme extends GenericTheme = GenericTheme> = Pick<
+  ExtractorOptions,
+  "components"
+> & {
+  descriptors: Record<string, Descriptor<Theme>>;
+  safelist?: Descriptor<Theme>[];
+};
 
 export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(
   options: Options<Theme>,
@@ -45,7 +47,7 @@ export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(
     variants: [variantAttributify(), variantBreakpoints()] as unknown as Array<
       Variant<Theme>
     >,
-    extractors: [extractor({ components })],
+    extractors: [extractor({ components, classNameScheme })],
     // One rule per property, matching its name and shortcut:
     // `^(?:gridTemplateColumns|columns)__(.*)$`.
     rules: createStyleProperties(descriptors)

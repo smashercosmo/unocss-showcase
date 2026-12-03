@@ -21,12 +21,16 @@ A shorter alias a descriptor gives a CSS property (`columns` for `gridTemplateCo
 _Avoid_: alias
 
 **Utility**:
-A style prop and its value written the way UnoCSS matches it against the preset's rules: `md:columns__1fr 2fr`. Utilities exist only at build time; nothing renders them.
+A style prop and its value written the way UnoCSS matches it against the preset's rules: `md:columns__1fr 2fr`. Utilities exist only inside UnoCSS; nothing renders them.
 _Avoid_: token, class name
 
 **Class name**:
 The name of the CSS class Box renders for a style prop, and the selector the preset generates for it: `md:grid-template-columns__1fr_2fr`.
 _Avoid_: selector, utility
+
+**Runtime mode**:
+Generating CSS in the browser from the class names Box rendered, instead of at build time from source code. Storybook uses it so that controls can set any value.
+_Avoid_: dev mode, browser mode
 
 **Class name scheme**:
 The one rule that turns a style prop into its class name, and a class name back into its utility. Box, the preset and the extractor all follow it, so that a class Box renders always has CSS.

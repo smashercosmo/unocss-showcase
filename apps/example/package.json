@@ -43,6 +43,7 @@
     "@rolldown/plugin-babel": "catalog:dev",
     "@storybook/addon-a11y": "catalog:storybook",
     "@storybook/addon-docs": "catalog:storybook",
+    "@storybook/addon-vitest": "catalog:storybook",
     "@storybook/react-vite": "catalog:storybook",
     "@types/babel__core": "catalog:types",
     "@types/react": "catalog:types",
@@ -51,15 +52,18 @@
     "@unocss-box-component/types": "workspace:*",
     "@unocss/runtime": "catalog:css",
     "@vitejs/plugin-react": "catalog:dev",
+    "@vitest/browser-playwright": "catalog:test",
     "@whitespace/storybook-addon-html": "catalog:storybook",
     "addon-storybook-sync": "0.1.0",
     "babel-plugin-react-compiler": "catalog:dev",
     "css-variables-to-theme-object-vite-plugin": "workspace:*",
     "eslint-plugin-storybook": "11.0.0",
     "motherload": "^0.5.0",
+    "playwright": "catalog:test",
     "storybook": "catalog:storybook",
     "type-fest": "catalog:types",
     "unocss": "catalog:css",
-    "vite": "catalog:dev"
+    "vite": "catalog:dev",
+    "vitest": "catalog:test"
   }
 }

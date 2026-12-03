@@ -1,6 +1,26 @@
+import { createClassNameScheme } from "@unocss-box-component/utils";
 import { expect, it, describe } from "vitest";
 
 import { extract } from "./index.ts";
+
+const classNameScheme = createClassNameScheme({
+  descriptors: {
+    display: { properties: ["display"] },
+    colors: { properties: ["backgroundColor"], token: "color" },
+    sizes: {
+      properties: ["inlineSize"],
+      isUnitlessNumberAShortcutForPixelValue: true,
+    },
+    grid: {
+      properties: [
+        { name: "gridTemplateColumns", shortcut: "columns" },
+        { name: "gridTemplateAreas", shortcut: "areas" },
+        { name: "gridRow", shortcut: "row" },
+        { name: "gridArea", shortcut: "area" },
+      ],
+    },
+  },
+});
 
 describe("Extractor", () => {
   it("should extract prop-value pairs from code", () => {
@@ -185,36 +205,37 @@ describe("Extractor", () => {
     `);
   });
 
-  it("should extract from html when data-component attribute is present", () => {
+  it("should read class names Box rendered on any element, skipping others", () => {
     const result = extract({
       code: `
-      <div data-component="Grid" class="display__grid background-color__gray-500">
-        <Box display="block" />       
-      </div>,
+      <div class="display__grid background-color__gray-500 card__title">
+        <Box display="block" />
+      </div>
     `,
       components: ["Grid"],
+      classNameScheme,
     });
-    expect(result).toMatchInlineSnapshot(`
-      [
-        "display__grid",
-        "backgroundColor__gray-500",
-      ]
-    `);
+    expect(result).toEqual(["display__grid", "backgroundColor__gray-500"]);
   });
 
   it("should decode class names rendered by Box back to prop values", () => {
     // `@unocss/runtime` passes `outerHTML`, where attribute values are HTML-escaped.
     const result = extract({
-      code: `<div data-component="Grid" class="card grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__&quot;side-bar_main&quot; inline-size__var(--sidebar__width) grid-row__1/-1 grid-area__"></div>`,
-      components: ["Grid"],
+      code: `<div class="card grid-template-columns__200px_minmax(900px,1fr)_100px md:grid-template-areas__'side-bar_main' grid-template-areas__&quot;don't&quot; inline-size__var(--sidebar__width) grid-row__1/-1 grid-area__"></div>`,
+      classNameScheme,
     });
     expect(result).toMatchInlineSnapshot(`
       [
         "gridTemplateColumns__200px minmax(900px,1fr) 100px",
-        "md:gridTemplateAreas__"side-bar main"",
+        "md:gridTemplateAreas__'side-bar main'",
+        "gridTemplateAreas__"don't"",
         "inlineSize__var(--sidebar__width)",
         "gridRow__1/-1",
       ]
     `);
+  });
+
+  it("should ignore class attributes without a class name scheme", () => {
+    expect(extract({ code: `<div class="display__grid"></div>` })).toEqual([]);
   });
 });

@@ -8,13 +8,7 @@ const folders = ["Inbox", "Drafts", "Sent", "Archive", "Spam", "Trash"];
 const children = (
   <>
     {folders.map((folder) => (
-      <Box
-        key={folder}
-        data-component="Box"
-        padding="sm"
-        backgroundColor="gray-600"
-        color="white"
-      >
+      <Box key={folder} padding="sm" backgroundColor="gray-600" color="white">
         {folder}
       </Box>
     ))}
@@ -48,7 +42,7 @@ const meta = preview
     },
     render: ({ component = "section", ...rest }) => {
       return (
-        <Stack {...rest} data-component="Stack">
+        <Stack {...rest}>
           {rest.asChild && component ? components[component] : children}
         </Stack>
       );
@@ -94,7 +88,7 @@ export const Default = meta.story({
 /** The `row` shortcut lays children out horizontally. */
 export const Row = meta.story({
   render: () => (
-    <Stack row gap="sm" data-component="Stack">
+    <Stack row gap="sm">
       {children}
     </Stack>
   ),
@@ -103,7 +97,7 @@ export const Row = meta.story({
 /** Any `flex-direction` value through `direction`, here reversing the row. */
 export const Reversed = meta.story({
   render: () => (
-    <Stack direction="row-reverse" gap="sm" data-component="Stack">
+    <Stack direction="row-reverse" gap="sm">
       {children}
     </Stack>
   ),
@@ -115,7 +109,7 @@ export const Reversed = meta.story({
  */
 export const Wrap = meta.story({
   render: () => (
-    <Stack row wrap gap="sm" maxInlineSize={240} data-component="Stack">
+    <Stack row wrap gap="sm" maxInlineSize={240}>
       {children}
     </Stack>
   ),
@@ -129,7 +123,7 @@ export const Inline = meta.story({
   render: () => (
     <div>
       Text before{" "}
-      <Stack inline row gap="sm" data-component="Stack">
+      <Stack inline row gap="sm">
         {children}
       </Stack>{" "}
       text after
@@ -140,7 +134,7 @@ export const Inline = meta.story({
 /** `align` centers children on the cross axis instead of stretching them. */
 export const Centered = meta.story({
   render: () => (
-    <Stack align="center" gap="sm" inlineSize={240} data-component="Stack">
+    <Stack align="center" gap="sm" inlineSize={240}>
       {children}
     </Stack>
   ),
@@ -149,13 +143,7 @@ export const Centered = meta.story({
 /** `justify` distributes children along the main axis. */
 export const SpaceBetween = meta.story({
   render: () => (
-    <Stack
-      row
-      justify="space-between"
-      gap="sm"
-      inlineSize={480}
-      data-component="Stack"
-    >
+    <Stack row justify="space-between" gap="sm" inlineSize={480}>
       {children}
     </Stack>
   ),
@@ -167,7 +155,7 @@ export const SpaceBetween = meta.story({
  */
 export const ResponsiveDirection = meta.story({
   render: () => (
-    <Stack md:direction="row" gap="sm" data-component="Stack">
+    <Stack md:direction="row" gap="sm">
       {children}
     </Stack>
   ),
@@ -176,7 +164,7 @@ export const ResponsiveDirection = meta.story({
 /** With `asChild`, the stack styles its only child instead of rendering a `div`. */
 export const AsChild = meta.story({
   render: () => (
-    <Stack asChild gap="sm" data-component="Stack">
+    <Stack asChild gap="sm">
       <section>{children}</section>
     </Stack>
   ),
