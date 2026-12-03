@@ -1,7 +1,12 @@
-export { camelCaseToKebabCase } from "./camelCaseToKebabCase.js";
 export {
   createClassNameScheme,
   decodeClassName,
+  toUtility,
+  utilityPattern,
   type ClassNameScheme,
 } from "./classNameScheme.js";
-export { dropPixelUnit } from "./dropPixelUnit.js";
+export {
+  createStyleProperties,
+  type StyleProperties,
+  type StyleProperty,
+} from "./styleProperties.js";

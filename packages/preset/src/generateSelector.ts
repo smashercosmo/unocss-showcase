@@ -22,8 +22,8 @@ export function generateSelector({
 }
 
 /**
- * Reverses CSS escaping: `md\:columns__1fr\ 2fr` → `md:columns__1fr 2fr`.
- * Hex escapes aren't handled: UnoCSS only writes them for a leading digit, and
+ * Reverses CSS escaping: `md\:columns__1fr\ 2fr` → `md:columns__1fr 2fr`. Hex
+ * escapes aren't handled: UnoCSS only writes them for a leading digit, and
  * neither property nor breakpoint names can start with one.
  */
 function unescapeCss(value: string): string {

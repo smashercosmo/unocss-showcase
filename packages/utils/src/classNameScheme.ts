@@ -1,7 +1,6 @@
 import type { Descriptor, GenericTheme } from "@unocss-box-component/types";
 
-import { camelCaseToKebabCase } from "./camelCaseToKebabCase.js";
-import { dropPixelUnit } from "./dropPixelUnit.js";
+import { createStyleProperties } from "./styleProperties.js";
 
 /**
  * The class name scheme, `{breakpoint:}{css-property}__{value}`: the one rule
@@ -34,12 +33,6 @@ export type ClassNameScheme = {
 
 const SEPARATOR = "__";
 
-type StyleProperty = {
-  /** The camelCased CSS property, e.g. `gridTemplateColumns`. */
-  name: string;
-  isUnitlessNumberAShortcutForPixelValue: boolean;
-};
-
 type Encoded =
   | { kind: "className"; className: string }
   /** Not a style prop: pass it through. */
@@ -58,7 +51,7 @@ export function createClassNameScheme<Theme extends GenericTheme>({
    */
   breakpoints?: Iterable<string>;
 }): ClassNameScheme {
-  const styleProperties = indexStyleProperties(descriptors);
+  const styleProperties = createStyleProperties(descriptors);
   const allowedBreakpoints = breakpoints ? new Set(breakpoints) : undefined;
 
   function encode(prop: string, value: string | number): Encoded {
@@ -77,7 +70,7 @@ export function createClassNameScheme<Theme extends GenericTheme>({
 
     return {
       kind: "className",
-      className: `${prefix}${camelCaseToKebabCase(property.name)}${SEPARATOR}${encodeValue(String(value), property)}`,
+      className: `${prefix}${property.cssName}${SEPARATOR}${encodeValue(property.normalizeValue(value))}`,
     };
   }
 
@@ -102,14 +95,10 @@ export function createClassNameScheme<Theme extends GenericTheme>({
     },
 
     fromUtility(utility) {
-      // Split at the first `__` only: values may contain `__` themselves.
-      const separatorIndex = utility.indexOf(SEPARATOR);
-      if (separatorIndex <= 0) return undefined;
+      const parts = splitAtSeparator(utility);
+      if (!parts) return undefined;
 
-      const encoded = encode(
-        utility.slice(0, separatorIndex),
-        utility.slice(separatorIndex + SEPARATOR.length),
-      );
+      const encoded = encode(...parts);
       return encoded.kind === "className" ? encoded.className : undefined;
     },
   };
@@ -124,63 +113,56 @@ export function createClassNameScheme<Theme extends GenericTheme>({
  * single underscores are decoded and `var(--sidebar__width)` stays as it is.
  */
 export function decodeClassName(className: string): string | undefined {
-  const separatorIndex = className.indexOf(SEPARATOR);
-  if (separatorIndex <= 0) return undefined;
+  const parts = splitAtSeparator(className);
+  if (!parts) return undefined;
 
-  const value = className
-    .slice(separatorIndex + SEPARATOR.length)
-    .replace(/(?<!_)_(?!_)/g, " ");
+  const [prop, encodedValue] = parts;
+  const value = encodedValue.replace(/(?<!_)_(?!_)/g, " ");
   if (!value) return undefined;
 
-  const prop = className.slice(0, separatorIndex);
   const prefixLength = prop.lastIndexOf(":") + 1;
-
-  return `${prop.slice(0, prefixLength)}${kebabCaseToCamelCase(prop.slice(prefixLength))}${SEPARATOR}${value}`;
+  return toUtility(
+    `${prop.slice(0, prefixLength)}${kebabCaseToCamelCase(prop.slice(prefixLength))}`,
+    value,
+  );
 }
 
 /**
- * `300px` and `300` share a class when unitless numbers mean pixels; spaces
- * around `,` and `/` are dropped and the remaining whitespace becomes `_`. (`_`
- * and not `-`, because CSS values contain hyphens, as in `1 / -1`.)
+ * The utility of a style prop, as the extractor and the safelist write it:
+ * `md:columns` + `1fr 2fr` → `md:columns__1fr 2fr`.
  */
-function encodeValue(value: string, property: StyleProperty): string {
-  const trimmed = value.trim();
-  return (
-    property.isUnitlessNumberAShortcutForPixelValue
-      ? dropPixelUnit(trimmed)
-      : trimmed
-  )
-    .replace(/\s*([,/])\s*/g, "$1")
-    .replace(/\s+/g, "_");
+export function toUtility(prop: string, value: string | number): string {
+  return `${prop}${SEPARATOR}${value}`;
+}
+
+/**
+ * Matches the utilities of a style property's props, once UnoCSS has taken off
+ * the breakpoint, and captures the value:
+ * `^(?:gridTemplateColumns|columns)__(.*)$`.
+ */
+export function utilityPattern(propNames: readonly string[]): RegExp {
+  const names = propNames.map((name) =>
+    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+  );
+  return new RegExp(`^(?:${names.join("|")})${SEPARATOR}(.*)$`);
+}
+
+/** Splits at the first `__` only: values may contain `__` themselves. */
+function splitAtSeparator(str: string): [string, string] | undefined {
+  const index = str.indexOf(SEPARATOR);
+  return index > 0
+    ? [str.slice(0, index), str.slice(index + SEPARATOR.length)]
+    : undefined;
+}
+
+/**
+ * Spaces around `,` and `/` are dropped and the remaining whitespace becomes
+ * `_`. (`_` and not `-`, because CSS values contain hyphens, as in `1 / -1`.)
+ */
+function encodeValue(value: string): string {
+  return value.replace(/\s*([,/])\s*/g, "$1").replace(/\s+/g, "_");
 }
 
 function kebabCaseToCamelCase(str: string): string {
   return str.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
-}
-
-/** Every property name and shortcut, mapped to the property it styles. */
-function indexStyleProperties<Theme extends GenericTheme>(
-  descriptors: Record<string, Descriptor<Theme>>,
-): Map<string, StyleProperty> {
-  const index = new Map<string, StyleProperty>();
-
-  for (const descriptor of Object.values(descriptors)) {
-    for (const property of descriptor.properties) {
-      const name = typeof property === "string" ? property : property.name;
-      const shortcut =
-        typeof property === "string" ? undefined : property.shortcut;
-      const styleProperty: StyleProperty = {
-        name,
-        isUnitlessNumberAShortcutForPixelValue:
-          descriptor.isUnitlessNumberAShortcutForPixelValue ?? false,
-      };
-
-      // The first descriptor to name a property wins.
-      for (const key of shortcut ? [name, shortcut] : [name]) {
-        if (!index.has(key)) index.set(key, styleProperty);
-      }
-    }
-  }
-
-  return index;
 }

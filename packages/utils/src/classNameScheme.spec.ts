@@ -1,7 +1,12 @@
 import { descriptors, theme } from "@unocss-box-component/defaults";
 import { describe, expect, it } from "vitest";
 
-import { createClassNameScheme, decodeClassName } from "./classNameScheme.js";
+import {
+  createClassNameScheme,
+  decodeClassName,
+  toUtility,
+  utilityPattern,
+} from "./classNameScheme.js";
 
 const scheme = createClassNameScheme({
   descriptors,
@@ -127,6 +132,24 @@ describe("decodeClassName", () => {
   });
 });
 
+describe("utilities", () => {
+  it("should be matched by the pattern of their props, value captured whole", () => {
+    const pattern = utilityPattern(["gridTemplateColumns", "columns"]);
+    expect(
+      [
+        toUtility("columns", "1fr 2fr"),
+        toUtility("gridTemplateColumns", "var(--sidebar__width)"),
+        toUtility("rows", "1fr"),
+        toUtility("templateColumns", "1fr"),
+      ].map((utility) => pattern.exec(utility)?.[1]),
+    ).toEqual(["1fr 2fr", "var(--sidebar__width)", undefined, undefined]);
+  });
+
+  it("should match prop names literally", () => {
+    expect(utilityPattern(["a.b"]).test(toUtility("axb", 1))).toBe(false);
+  });
+});
+
 describe("round trip", () => {
   const props = Object.values(descriptors).flatMap(({ properties }) =>
     properties.flatMap((property) =>
@@ -161,7 +184,7 @@ describe("round trip", () => {
   it("should give the preset's selector the class name Box renders", () => {
     const mismatches = cases.flatMap(({ prop, value }) => {
       const { className } = scheme.fromProps({ [prop]: value });
-      const fromUtility = scheme.fromUtility(`${prop}__${value}`);
+      const fromUtility = scheme.fromUtility(toUtility(prop, value));
       return fromUtility === className
         ? []
         : [{ prop, value, className, fromUtility }];

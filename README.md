@@ -106,7 +106,7 @@ and UnoCSS generates this CSS at build time (formatted here for readability):
 | `@unocss-box-component/types`      | `packages/types`     | Type helpers for describing props and deriving components (`Descriptor`, `OmitProps`, …).    |
 | `@unocss-box-component/defaults`   | `packages/defaults`  | A ready-made `theme` and `descriptors` to start from.                                        |
 | `@unocss-box-component/extractor`  | `packages/extractor` | The custom UnoCSS extractor (the preset already includes it).                                |
-| `@unocss-box-component/utils`      | `packages/utils`     | Internal helpers shared by `create` and `preset`, mainly class name generation.              |
+| `@unocss-box-component/utils`      | `packages/utils`     | Internal, shared by `create`, `preset` and the extractor: class names and style properties.  |
 
 The two packages you use directly are **`create`** (runtime, React) and
 **`preset`** (build time, UnoCSS). Everything else supports them.

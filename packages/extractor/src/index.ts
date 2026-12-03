@@ -1,6 +1,6 @@
 import type { Extractor } from "@unocss/core";
 
-import { decodeClassName } from "@unocss-box-component/utils";
+import { decodeClassName, toUtility } from "@unocss-box-component/utils";
 
 const SPACES = String.raw`\s*`;
 const COMPONENT_NAME = `[a-zA-Z][a-zA-Z]*`;
@@ -99,7 +99,7 @@ export function extract({ code, components }: { code: string } & Options) {
       }
 
       if (!isExpression) {
-        results.add(`${name}__${value}`);
+        results.add(toUtility(name, value));
         continue;
       }
 
@@ -108,7 +108,7 @@ export function extract({ code, components }: { code: string } & Options) {
 
       // Get all strings from the expression
       while ((stringMatch = STRING_RE.exec(value)) !== null) {
-        results.add(`${name}__${stringMatch.groups?.["value"]}`);
+        results.add(toUtility(name, stringMatch.groups?.["value"] ?? ""));
       }
 
       // Remove all strings from the expression to avoid
@@ -117,7 +117,9 @@ export function extract({ code, components }: { code: string } & Options) {
 
       // Get all standalone numbers from the expression
       while ((numberMatch = NUMBER_RE.exec(value)) !== null) {
-        results.add(`${name}__${numberMatch.groups?.["value"]?.trim()}`);
+        results.add(
+          toUtility(name, numberMatch.groups?.["value"]?.trim() ?? ""),
+        );
       }
     }
   }

@@ -4,14 +4,17 @@ import {
   extractor,
   type Options as AttributifyOptions,
 } from "@unocss-box-component/extractor";
-import { createClassNameScheme } from "@unocss-box-component/utils";
-import { type Variant, type Preset } from "@unocss/core";
+import {
+  createClassNameScheme,
+  createStyleProperties,
+  toUtility,
+  utilityPattern,
+} from "@unocss-box-component/utils";
+import { type DynamicRule, type Preset, type Variant } from "@unocss/core";
 import { variantAttributify } from "@unocss/preset-attributify";
 import { variantBreakpoints } from "@unocss/preset-mini/variants";
 import * as os from "node:os";
 
-import { generateRulesFromDescriptors } from "./generateRulesFromDescriptors.ts";
-import { generateSafeListFromDescriptors } from "./generateSafeListFromDescriptors.ts";
 import { generateSelector } from "./generateSelector.ts";
 
 export type Options<Theme extends GenericTheme = GenericTheme> =
@@ -43,10 +46,23 @@ export function presetBoxComponent<Theme extends GenericTheme = GenericTheme>(
       Variant<Theme>
     >,
     extractors: [extractor({ components })],
-    rules: generateRulesFromDescriptors(descriptors),
-    safelist: generateSafeListFromDescriptors({
-      descriptors: safelist,
-    }),
+    // One rule per property, matching its name and shortcut:
+    // `^(?:gridTemplateColumns|columns)__(.*)$`.
+    rules: createStyleProperties(descriptors)
+      .all()
+      .map((property): DynamicRule<Theme> => [
+        utilityPattern(property.propNames),
+        ([, value = ""]) => property.declarations(value),
+      ]),
+    safelist: createStyleProperties(safelist)
+      .all()
+      .map(
+        (property) =>
+          ({ theme }: { theme: Theme }) =>
+            property
+              .values(theme)
+              .map((value) => toUtility(property.name, value)),
+      ),
     postprocess(utilities) {
       utilities.selector = generateSelector({
         selector: utilities.selector,

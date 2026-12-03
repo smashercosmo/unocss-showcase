@@ -12,6 +12,10 @@ _Avoid_: rule config, prop definition
 A Box prop that a descriptor describes, optionally prefixed with a breakpoint (`md:padding`). Every other prop is passed through to the rendered element.
 _Avoid_: CSS prop, utility prop
 
+**Style property**:
+The CSS property behind one or more style props, with the rules for its values: which are explicit, which are token keys, whether a unitless number means pixels. `columns` and `md:gridTemplateColumns` are two style props for one style property, `gridTemplateColumns`.
+_Avoid_: descriptor property, rule
+
 **Shortcut**:
 A shorter alias a descriptor gives a CSS property (`columns` for `gridTemplateColumns`). Shortcuts never appear in class names.
 _Avoid_: alias
