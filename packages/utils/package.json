@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@internal/vitest": "workspace:*",
+    "@unocss-box-component/defaults": "workspace:*",
     "@unocss-box-component/types": "workspace:*"
   }
 }

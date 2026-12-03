@@ -6,17 +6,11 @@ import type {
   ResponsiveProps,
 } from "@unocss-box-component/types";
 
-import {
-  findDescriptorByPropertyName,
-  generateKebabCasedClassName,
-  generatePropertyShortcutToNameMapFromDescriptors,
-  getPropertyValueFromDescriptor,
-} from "@unocss-box-component/utils";
+import { createClassNameScheme } from "@unocss-box-component/utils";
 import {
   cloneElement,
   createElement,
   type CSSProperties,
-  type PropsWithChildren,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -47,97 +41,14 @@ export type PolymorphicProps<
     RefObject<HTMLDivElement | null>,
 > = (Props | AsChildProps<TChildrenRef>) & OwnProps;
 
-function toTypedEntries<K extends string, V>(
-  obj?: Partial<Record<K, V>>,
-): Array<[K, V]> {
-  if (!obj) return [];
-  return Object.entries(obj) as Array<[K, V]>;
-}
-
-function buildStylesAndFilterProps<
-  TTheme extends GenericTheme,
-  TProps extends PropsWithChildren<
-    { ref?: RefObject<HTMLDivElement | null> | undefined } & Record<
-      string,
-      unknown
-    >
-  >,
->({
-  props,
-  theme,
-  propertyShortcutToNameMap,
-  descriptors,
-}: {
-  props: TProps;
-  theme: TTheme;
-  propertyShortcutToNameMap: Record<string, string>;
-  descriptors: Record<string, Descriptor<TTheme>>;
-}) {
-  const classNames: string[] = [];
-  const restProps: Record<string, unknown> = {};
-  const breakpointKeysSet = new Set<unknown>(
-    Object.keys(theme.breakpoints ?? {}),
-  );
-
-  for (const [key, value] of toTypedEntries(props)) {
-    if (value === undefined) continue;
-    if (typeof value !== "string" && typeof value !== "number") {
-      restProps[key] = value;
-      continue;
-    }
-
-    // Responsive prefix e.g. "md:padding"
-    const isResponsive = key.includes(":");
-
-    if (isResponsive) {
-      const [breakpoint, prop] = key.split(":");
-      if (!breakpoint || !prop) continue;
-      const descriptor = findDescriptorByPropertyName({
-        propertyName: prop,
-        descriptors,
-      });
-      if (!descriptor) continue;
-      if (!breakpointKeysSet.has(breakpoint)) continue;
-      classNames.push(
-        generateKebabCasedClassName({
-          propertyShortcutToNameMap,
-          selector: `.${breakpoint}:${propertyShortcutToNameMap[prop] ?? prop}__${getPropertyValueFromDescriptor(
-            { descriptor, value },
-          )}`,
-        }),
-      );
-    } else {
-      const descriptor = findDescriptorByPropertyName({
-        propertyName: key,
-        descriptors,
-      });
-      if (descriptor) {
-        classNames.push(
-          generateKebabCasedClassName({
-            propertyShortcutToNameMap,
-            selector: `.${propertyShortcutToNameMap[key] ?? key}__${getPropertyValueFromDescriptor(
-              { descriptor, value },
-            )}`,
-          }),
-        );
-      } else {
-        restProps[key] = value;
-      }
-    }
-  }
-
-  return {
-    classNames: classNames.join(" "),
-    restProps: restProps as unknown as PolymorphicProps<object>,
-  };
-}
-
 export function createBoxComponent<
   TTheme extends GenericTheme,
   TDescriptors extends Record<string, Descriptor<TTheme>>,
 >({ theme, descriptors }: { descriptors: TDescriptors; theme: TTheme }) {
-  const propertyShortcutToNameMap =
-    generatePropertyShortcutToNameMapFromDescriptors(descriptors);
+  const classNameScheme = createClassNameScheme({
+    descriptors,
+    breakpoints: Object.keys(theme.breakpoints ?? {}),
+  });
 
   return function Box(
     props: DistributedSimplify<
@@ -149,19 +60,16 @@ export function createBoxComponent<
       >
     >,
   ) {
-    const { classNames, restProps } = buildStylesAndFilterProps({
-      props,
-      theme,
-      descriptors,
-      propertyShortcutToNameMap,
-    });
+    const { className, rest: passThroughProps } =
+      classNameScheme.fromProps(props);
+    const restProps = passThroughProps as unknown as PolymorphicProps<object>;
 
     if (restProps.asChild) {
       const { children, asChild, ...rest } = restProps;
       return cloneElement(children, {
         ...rest,
         ...children.props,
-        className: [children.props.className, classNames]
+        className: [children.props.className, className]
           .filter(Boolean)
           .join(" "),
       });
@@ -169,6 +77,6 @@ export function createBoxComponent<
 
     const { children, ...rest } = restProps;
 
-    return createElement("div", { ...rest, className: classNames }, children);
+    return createElement("div", { ...rest, className }, children);
   };
 }

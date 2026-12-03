@@ -142,6 +142,6 @@ export const theme = {
     "md": "48rem",
     "lg": "63.25rem",
     "xl": "80rem",
-    "2xl": "87.5rem",
+    "xxl": "87.5rem",
   },
 };

@@ -85,3 +85,53 @@ export const Rounded = meta.story({
     });
   },
 });
+
+/**
+ * A breakpoint prefix applies a prop from that breakpoint up, mobile first:
+ * `md:padding` from 48rem, `xxl:padding` from 87.5rem.
+ */
+export const Breakpoints = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Box
+      data-component="Box"
+      padding="sm"
+      md:padding="lg"
+      xxl:padding="2xl"
+      backgroundColor="gray-600"
+      color="white"
+    >
+      Responsive padding
+    </Box>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByText("Responsive padding");
+    // Whatever the viewport width, every class Box renders must have a rule
+    // in the CSS that `@unocss/runtime` generates.
+    await waitFor(() => {
+      const selectors = collectSelectors();
+      for (const className of box.classList) {
+        expect(selectors).toContain(`.${CSS.escape(className)}`);
+      }
+    });
+  },
+});
+
+function collectSelectors(
+  rules: CSSRule[] = [...document.styleSheets].flatMap(readRules),
+): string[] {
+  return rules.flatMap((rule) => {
+    if (rule instanceof CSSStyleRule) return [rule.selectorText];
+    if (rule instanceof CSSGroupingRule)
+      return collectSelectors([...rule.cssRules]);
+    return [];
+  });
+}
+
+function readRules(sheet: CSSStyleSheet): CSSRule[] {
+  try {
+    return [...sheet.cssRules];
+  } catch {
+    return []; // cross-origin sheets can't be read
+  }
+}

@@ -21,6 +21,9 @@
     "test": "vitest run",
     "typecheck": "tsc"
   },
+  "dependencies": {
+    "@unocss-box-component/utils": "workspace:*"
+  },
   "devDependencies": {
     "@internal/vitest": "workspace:*",
     "@unocss/core": "catalog:css"

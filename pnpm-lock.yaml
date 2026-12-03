@@ -469,6 +469,10 @@ importers:
         version: link:../types
 
   packages/extractor:
+    dependencies:
+      '@unocss-box-component/utils':
+        specifier: workspace:*
+        version: link:../utils
     devDependencies:
       '@internal/vitest':
         specifier: workspace:*
@@ -519,6 +523,9 @@ importers:
       '@internal/vitest':
         specifier: workspace:*
         version: link:../../internal/vitest
+      '@unocss-box-component/defaults':
+        specifier: workspace:*
+        version: link:../defaults
       '@unocss-box-component/types':
         specifier: workspace:*
         version: link:../types

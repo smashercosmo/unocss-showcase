@@ -1,0 +1,29 @@
+# unocss-box-component
+
+Typed layout primitives (Box, Stack, Grid) whose props compile to static CSS through a UnoCSS preset. Two halves, Box at runtime and the preset at build time, must agree on every class name.
+
+## Language
+
+**Descriptor**:
+A description of a group of CSS properties a Box accepts as props, with the values and theme token each one allows.
+_Avoid_: rule config, prop definition
+
+**Style prop**:
+A Box prop that a descriptor describes, optionally prefixed with a breakpoint (`md:padding`). Every other prop is passed through to the rendered element.
+_Avoid_: CSS prop, utility prop
+
+**Shortcut**:
+A shorter alias a descriptor gives a CSS property (`columns` for `gridTemplateColumns`). Shortcuts never appear in class names.
+_Avoid_: alias
+
+**Utility**:
+A style prop and its value written the way UnoCSS matches it against the preset's rules: `md:columns__1fr 2fr`. Utilities exist only at build time; nothing renders them.
+_Avoid_: token, class name
+
+**Class name**:
+The name of the CSS class Box renders for a style prop, and the selector the preset generates for it: `md:grid-template-columns__1fr_2fr`.
+_Avoid_: selector, utility
+
+**Class name scheme**:
+The one rule that turns a style prop into its class name, and a class name back into its utility. Box, the preset and the extractor all follow it, so that a class Box renders always has CSS.
+_Avoid_: naming convention, class name generation

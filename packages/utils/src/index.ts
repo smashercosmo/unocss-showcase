@@ -1,6 +1,7 @@
 export { camelCaseToKebabCase } from "./camelCaseToKebabCase.js";
+export {
+  createClassNameScheme,
+  decodeClassName,
+  type ClassNameScheme,
+} from "./classNameScheme.js";
 export { dropPixelUnit } from "./dropPixelUnit.js";
-export { findDescriptorByPropertyName } from "./findDescriptorByPropertyName.js";
-export { generateKebabCasedClassName } from "./generateKebabCasedClassName.js";
-export { getPropertyValueFromDescriptor } from "./getPropertyValueFromDescriptor.js";
-export { generatePropertyShortcutToNameMapFromDescriptors } from "./generatePropertyShortcutToNameMapFromDescriptors.js";

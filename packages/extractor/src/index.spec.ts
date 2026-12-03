@@ -126,6 +126,20 @@ describe("Extractor", () => {
     `);
   });
 
+  it("should handle attribute names with digits, underscores and hyphens", () => {
+    const result = extract({
+      code: `<Box xl2:padding="lg" md-up:gap="sm" data-test1="card" _private="x" margin="xs" />`,
+      components: ["Box"],
+    });
+    expect(result).toEqual([
+      "xl2:padding__lg",
+      "md-up:gap__sm",
+      "data-test1__card",
+      "_private__x",
+      "margin__xs",
+    ]);
+  });
+
   it("should handle expressions", () => {
     const result = extract({
       code: `

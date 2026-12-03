@@ -1,8 +1,13 @@
 import type { Extractor } from "@unocss/core";
 
+import { decodeClassName } from "@unocss-box-component/utils";
+
 const SPACES = String.raw`\s*`;
 const COMPONENT_NAME = `[a-zA-Z][a-zA-Z]*`;
-const ATTRIBUTE_NAME = `[a-zA-Z][-a-zA-Z:]*`;
+// As in JSX: may not start with a digit, but may contain digits, `_` and `$`
+// (`xl2:padding`, `data-test1`). An attribute this doesn't match makes the
+// whole element unmatched, so it must not be stricter than JSX.
+const ATTRIBUTE_NAME = `[a-zA-Z_$][-a-zA-Z0-9_$:]*`;
 const DOUBLE_QUOTE_ATTRIBUTE_VALUE = `"[^"]*?"`;
 const SINGLE_QUOTE_ATTRIBUTE_VALUE = `'[^']*?'`;
 const EXPRESSION_ATTRIBUTE_VALUE = `{${SPACES}.*?${SPACES}}`;
@@ -43,23 +48,14 @@ const STRING_RE = /(["'`])(?<value>.*?)\1/g;
 
 const NUMBER_RE = /(?<value>\b\d+(\.\d+)?\b)/g;
 
-export function kebabCaseToCamelCase(str: string): string {
-  return str.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase());
-}
-
 const HTML_ENTITIES: Record<string, string> = { quot: '"', amp: "&" };
 
-/**
- * Reverses what `generateKebabCasedClassName` and `outerHTML` did to a value:
- * `&quot;side-bar_main&quot;` → `"side-bar main"`.
- *
- * Whitespace is always collapsed into a single `_`, so only single underscores
- * are decoded: `var(--sidebar__width)` stays as it is.
- */
-function decodeClassNameValue(value: string): string {
-  return value
-    .replace(/&(quot|amp);/g, (_, entity: string) => HTML_ENTITIES[entity]!)
-    .replace(/(?<!_)_(?!_)/g, " ");
+/** Reverses what `outerHTML` did to an attribute value: `&quot;` → `"`. */
+function decodeHtmlEntities(value: string): string {
+  return value.replace(
+    /&(quot|amp);/g,
+    (_, entity: string) => HTML_ENTITIES[entity]!,
+  );
 }
 
 export type Options = {
@@ -95,16 +91,9 @@ export function extract({ code, components }: { code: string } & Options) {
       // Class names rendered by Box (runtime mode, e.g. Storybook):
       // `md:grid-template-columns__200px_1fr` → `md:gridTemplateColumns__200px 1fr`
       if (name === "class") {
-        for (const className of value.trim().split(/\s+/)) {
-          // Split at the first `__` only: values may contain `__` themselves.
-          const separatorIndex = className.indexOf("__");
-          if (separatorIndex <= 0) continue;
-          const propName = className.slice(0, separatorIndex);
-          const propValue = decodeClassNameValue(
-            className.slice(separatorIndex + 2),
-          );
-          if (!propValue) continue;
-          results.add(`${kebabCaseToCamelCase(propName)}__${propValue}`);
+        for (const className of decodeHtmlEntities(value).split(/\s+/)) {
+          const utility = decodeClassName(className);
+          if (utility) results.add(utility);
         }
         continue;
       }

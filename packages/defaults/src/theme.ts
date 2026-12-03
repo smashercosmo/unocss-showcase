@@ -167,6 +167,6 @@ export const theme = {
     md: "48em",
     lg: "63.25em",
     xl: "80em",
-    "2xl": "87.5em",
+    "xxl": "87.5em",
   },
 } satisfies GenericTheme;

@@ -1,37 +1,31 @@
-import type { Descriptor, GenericTheme } from "@unocss-box-component/types";
+import type { ClassNameScheme } from "@unocss-box-component/utils";
 
-import {
-  findDescriptorByPropertyName,
-  generateKebabCasedClassName,
-  getPropertyValueFromDescriptor,
-} from "@unocss-box-component/utils";
 import { toEscapedSelector } from "@unocss/core";
 
-export function generateSelector<Theme extends GenericTheme = GenericTheme>({
+/**
+ * Renames the selector of a utility to the class name Box renders for the same
+ * prop: `.md\:columns__1fr\ 2fr` → `.md\:grid-template-columns__1fr_2fr`.
+ * Selectors that aren't of a style prop (e.g. from other presets) are left as
+ * they are.
+ */
+export function generateSelector({
   selector,
-  descriptors,
-  propertyShortcutToNameMap,
+  classNameScheme,
 }: {
   selector: string;
-  descriptors: Record<string, Descriptor<Theme>>;
-  propertyShortcutToNameMap: Record<string, string>;
-}) {
-  const [prefixedProperty = "", ...rest] = selector.slice(1).split("__");
-  const descriptor = findDescriptorByPropertyName({
-    propertyName: prefixedProperty.slice(prefixedProperty.lastIndexOf(":") + 1),
-    descriptors,
-  });
-  const normalizedSelector = descriptor
-    ? `.${prefixedProperty}__${getPropertyValueFromDescriptor({
-        descriptor,
-        value: rest.join("__"),
-      })}`
-    : selector;
+  classNameScheme: ClassNameScheme;
+}): string {
+  if (!selector.startsWith(".")) return selector;
 
-  return toEscapedSelector(
-    generateKebabCasedClassName({
-      selector: normalizedSelector,
-      propertyShortcutToNameMap,
-    }),
-  );
+  const className = classNameScheme.fromUtility(unescapeCss(selector.slice(1)));
+  return className === undefined ? selector : toEscapedSelector(className);
+}
+
+/**
+ * Reverses CSS escaping: `md\:columns__1fr\ 2fr` → `md:columns__1fr 2fr`.
+ * Hex escapes aren't handled: UnoCSS only writes them for a leading digit, and
+ * neither property nor breakpoint names can start with one.
+ */
+function unescapeCss(value: string): string {
+  return value.replace(/\\(.)/g, "$1");
 }

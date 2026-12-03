@@ -573,6 +573,12 @@ type GenericTheme = {
   sync.
 - **`breakpoints`** sets both the responsive prop names (`md:padding`) and
   their mobile-first media queries (`@media (min-width: 48em)`).
+- **Breakpoint names can't start with a digit.** A responsive prop is written
+  as a JSX attribute, and JSX attribute names can't start with a digit:
+  `<Box 2xl:padding="lg" />` is a syntax error in TypeScript, Babel and Oxc.
+  Use `xxl` rather than `2xl`. Digits, `-` and `_` are fine anywhere after
+  the first character (`xl2`, `md-up`). Token keys aren't affected, because
+  they're values: `padding="2xl"` works.
 
 Since components refer to variables and not to raw values, you can retheme
 without changing any CSS that UnoCSS generates:
@@ -807,6 +813,10 @@ The extractor was inspired by UnoCSS's attributify mode, but works differently:
   `padding={compact ? "sm" : "lg"}` over building values at runtime.
 - **Unknown tags are skipped.** If a wrapper component isn't listed in
   `components`, its props produce no CSS.
+- **No `2xl` breakpoint.** `2xl:padding` can't be written in JSX, and spreading
+  it (`{...{ "2xl:padding": "lg" }}`) type-checks but hides it from the
+  extractor, so no CSS is generated. Name the breakpoint `xxl` (see
+  [Theme](#theme)).
 - **Defaults belong in the JSX.** See
   [Things to keep in mind](#things-to-keep-in-mind).
 - **Keep both halves on the same config.** If `theme` and `descriptors` live
