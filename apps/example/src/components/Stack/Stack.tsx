@@ -8,9 +8,9 @@ import type { ComponentProps } from "react";
 
 import type { descriptors } from "#src/descriptors";
 import type { theme } from "#src/tokens";
-import type { Impossible } from "#src/types";
 
 import { Box } from "#components/Box";
+import { warnIfOverridden } from "#src/warnIfOverridden";
 
 type BoxProps = ComponentProps<typeof Box>;
 type Theme = typeof theme;
@@ -36,18 +36,14 @@ type Props = OmitProps<
   >,
   { shortcuts: "flexDirection" | "grid" }
 > &
-  (
-    | ({ inline?: boolean } & Impossible<Display>)
-    | ({ inline?: never } & ResponsiveProps<Theme, Display>)
-  ) &
-  (
-    | ({ row?: boolean } & Impossible<FlexDirectionShortcut>)
-    | ({ row?: never } & ResponsiveProps<Theme, FlexDirectionShortcut>)
-  ) &
-  (
-    | ({ wrap?: boolean } & Impossible<FlexWrap>)
-    | ({ wrap?: never } & ResponsiveProps<Theme, FlexWrap>)
-  );
+  ResponsiveProps<Theme, Display & FlexDirectionShortcut & FlexWrap> & {
+    /** `display: inline-flex`. Wins over `display`. */
+    inline?: boolean;
+    /** `flex-direction: row`. Wins over `direction`. */
+    row?: boolean;
+    /** `flex-wrap: wrap`. Wins over `flexWrap`. */
+    wrap?: boolean;
+  };
 
 export function Stack({
   inline,
@@ -58,6 +54,10 @@ export function Stack({
   direction,
   ...rest
 }: DistributedSimplify<Props>) {
+  warnIfOverridden("Stack", { inline }, { display });
+  warnIfOverridden("Stack", { row }, { direction });
+  warnIfOverridden("Stack", { wrap }, { flexWrap });
+
   return (
     <Box
       display={inline ? "inline-flex" : (display ?? "flex")}

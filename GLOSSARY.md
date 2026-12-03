@@ -20,6 +20,10 @@ _Avoid_: descriptor property, rule
 A shorter alias a descriptor gives a CSS property (`columns` for `gridTemplateColumns`). Shortcuts never appear in class names.
 _Avoid_: alias
 
+**Flag**:
+A boolean prop of a primitive built on Box that sets one style property to a fixed value: `inline`, `row`, `wrap`. A flag wins over the style prop it replaces, but not over that prop's breakpoint versions.
+_Avoid_: shortcut (a shortcut is another name for a style prop, not a fixed value)
+
 **Utility**:
 A style prop and its value written the way UnoCSS matches it against the preset's rules: `md:columns__1fr 2fr`. Utilities exist only inside UnoCSS; nothing renders them.
 _Avoid_: token, class name

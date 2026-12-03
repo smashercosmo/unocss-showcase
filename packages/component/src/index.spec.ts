@@ -1,7 +1,7 @@
 import { descriptors, theme } from "@unocss-box-component/defaults";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { createBoxComponent } from "./index.ts";
 
@@ -71,4 +71,18 @@ it("should style the child with asChild, keeping the child's own props", () => {
   expect(renderToStaticMarkup(createElement(Box, props))).toBe(
     `<button class="btn grid-area__header" data-source="child">Click</button>`,
   );
+});
+
+it("should not pass `asChild={false}` to the element", () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    expect(
+      renderToStaticMarkup(
+        createElement(Box, { asChild: false, padding: "sm" }, "Hello"),
+      ),
+    ).toBe(`<div class="padding__sm">Hello</div>`);
+    expect(consoleError).not.toHaveBeenCalled();
+  } finally {
+    consoleError.mockRestore();
+  }
 });

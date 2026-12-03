@@ -64,8 +64,11 @@ export function createBoxComponent<
       classNameScheme.fromProps(props);
     const restProps = passThroughProps as unknown as PolymorphicProps<object>;
 
-    if (restProps.asChild) {
-      const { children, asChild, ...rest } = restProps;
+    // `asChild` is taken out in both branches: `asChild={false}` must not
+    // reach the DOM either.
+    const { asChild, children, ...rest } = restProps;
+
+    if (asChild) {
       return cloneElement(children, {
         ...rest,
         ...children.props,
@@ -74,8 +77,6 @@ export function createBoxComponent<
           .join(" "),
       });
     }
-
-    const { children, ...rest } = restProps;
 
     return createElement("div", { ...rest, className }, children);
   };

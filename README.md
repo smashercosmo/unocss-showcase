@@ -778,10 +778,13 @@ export function Grid({ inline, ...rest }: DistributedSimplify<Props>) {
   `"column"` get extracted from there. A default in the parameter list
   (`{ direction = "column" }`) is invisible to it.
 - The full versions in
-  [`apps/example/src/components`](apps/example/src/components) also make props
-  mutually exclusive: `inline` or `display`, `row` or `direction`, `wrap` or
-  `flexWrap`. They use a small `Impossible<T>` helper for that, so
-  `<Stack row direction="column">` is a type error.
+  [`apps/example/src/components`](apps/example/src/components) also accept
+  `display`, `direction` and `flexWrap` next to the `inline`, `row` and `wrap`
+  flags. A flag wins over the prop it replaces, so
+  `<Stack row direction="column">` renders a row, and in development a
+  `console.warn` says that `direction` is ignored. Breakpoint versions still
+  apply from their breakpoint on: `<Stack inline md:display="block">` is
+  inline-flex on small screens and a block from `md` up.
 
 ## Type helpers
 

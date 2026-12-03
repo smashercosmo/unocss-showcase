@@ -8,9 +8,9 @@ import type { ComponentProps } from "react";
 
 import type { descriptors } from "#src/descriptors";
 import type { theme } from "#src/tokens";
-import type { Impossible } from "#src/types";
 
 import { Box } from "#components/Box";
+import { warnIfOverridden } from "#src/warnIfOverridden";
 
 type BoxProps = ComponentProps<typeof Box>;
 type Theme = typeof theme;
@@ -30,12 +30,14 @@ type Props = OmitProps<
   >,
   { shortcuts: "flexDirection" }
 > &
-  (
-    | ({ inline?: boolean } & Impossible<Display>)
-    | ({ inline?: never } & ResponsiveProps<Theme, Display>)
-  );
+  ResponsiveProps<Theme, Display> & {
+    /** `display: inline-grid`. Wins over `display`. */
+    inline?: boolean;
+  };
 
 export function Grid({ inline, display, ...rest }: DistributedSimplify<Props>) {
+  warnIfOverridden("Grid", { inline }, { display });
+
   return (
     <Box display={inline ? "inline-grid" : (display ?? "grid")} {...rest} />
   );

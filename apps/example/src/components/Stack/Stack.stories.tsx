@@ -1,3 +1,5 @@
+import { expect, spyOn, waitFor } from "storybook/test";
+
 import preview from "#.storybook/preview";
 import { Box } from "#components/Box";
 import { Stack } from "#components/Stack";
@@ -21,16 +23,39 @@ const components = {
   span: <span>{children}</span>,
 };
 
-// `inline`, `row` and `wrap` are left out of `args` on purpose: each one is mutually exclusive with
-// `display`, `direction` and `flexWrap`, so presetting them would show combinations Stack rejects.
 const meta = preview
   .type<{ args: { component?: keyof typeof components | undefined } }>()
   .meta({
     title: "Layout/Stack",
     component: Stack,
     parameters: {
-      // Only `Default` renders from args. The other stories render fixed JSX, see the note above them.
-      controls: { disable: true },
+      controls: {
+        include: [
+          "asChild",
+          "component",
+          "inline",
+          "display",
+          "row",
+          "direction",
+          "md:direction",
+          "wrap",
+          "flexWrap",
+          "gap",
+          "align",
+          "justify",
+          "inlineSize",
+          "maxInlineSize",
+        ],
+      },
+    },
+    argTypes: {
+      component: {
+        description: "Not a real prop. Just to demo asChild behaviour.",
+        control: { type: "select" },
+        options: ["section", "main", "span"],
+        if: { arg: "asChild", eq: true },
+        table: { defaultValue: { summary: "section" } },
+      },
     },
     args: {
       asChild: false,
@@ -53,66 +78,21 @@ const meta = preview
  * Stacks children vertically: `display: flex` with `flex-direction: column`.
  * Try the other props in Controls.
  */
-export const Default = meta.story({
-  parameters: {
-    controls: {
-      disable: false,
-      include: [
-        "asChild",
-        "component",
-        "inline",
-        "row",
-        "direction",
-        "wrap",
-        "gap",
-        "align",
-        "justify",
-      ],
-    },
-  },
-  argTypes: {
-    component: {
-      description: "Not a real prop. Just to demo asChild behaviour.",
-      control: { type: "select" },
-      options: ["section", "main", "span"],
-      if: { arg: "asChild", eq: true },
-      table: { defaultValue: { summary: "section" } },
-    },
-  },
-});
+export const Default = meta.story({});
 
-// The stories below render JSX instead of setting story-level `args`. Storybook types story `args` by
-// re-mapping each member of Stack's props union, which has 16 members (asChild × inline|display ×
-// row|direction × wrap|flexWrap) with every responsive key, and that makes `tsc` run for minutes.
-
-/** The `row` shortcut lays children out horizontally. */
+/** The `row` flag lays children out horizontally. */
 export const Row = meta.story({
-  render: () => (
-    <Stack row gap="sm">
-      {children}
-    </Stack>
-  ),
+  args: { row: true },
 });
 
 /** Any `flex-direction` value through `direction`, here reversing the row. */
 export const Reversed = meta.story({
-  render: () => (
-    <Stack direction="row-reverse" gap="sm">
-      {children}
-    </Stack>
-  ),
+  args: { direction: "row-reverse" },
 });
 
-/**
- * The `wrap` shortcut moves children to a new line when the row runs out of
- * space.
- */
+/** The `wrap` flag moves children to a new line when the row runs out of space. */
 export const Wrap = meta.story({
-  render: () => (
-    <Stack row wrap gap="sm" maxInlineSize={240}>
-      {children}
-    </Stack>
-  ),
+  args: { row: true, wrap: true, maxInlineSize: 240 },
 });
 
 /**
@@ -120,33 +100,46 @@ export const Wrap = meta.story({
  * around it.
  */
 export const Inline = meta.story({
-  render: () => (
-    <div>
-      Text before{" "}
-      <Stack inline row gap="sm">
-        {children}
-      </Stack>{" "}
-      text after
-    </div>
-  ),
+  args: { inline: true, row: true },
+  decorators: [
+    (Story) => (
+      <div>
+        Text before <Story /> text after
+      </div>
+    ),
+  ],
+});
+
+/**
+ * A flag wins over the style prop it replaces: `inline` beats
+ * `display="block"`. In development, a console warning says that `display` is
+ * ignored.
+ */
+export const FlagWins = meta.story({
+  args: { inline: true, display: "block", row: true },
+  beforeEach() {
+    const warn = spyOn(console, "warn");
+    return () => warn.mockRestore();
+  },
+  play: async ({ canvas }) => {
+    const stack = canvas.getByText("Inbox").parentElement!;
+    await waitFor(() => {
+      expect(getComputedStyle(stack).display).toBe("inline-flex");
+    });
+    await expect(console.warn).toHaveBeenCalledWith(
+      'Stack: `inline` and `display="block"` are both set. `inline` wins, so `display` is ignored.',
+    );
+  },
 });
 
 /** `align` centers children on the cross axis instead of stretching them. */
 export const Centered = meta.story({
-  render: () => (
-    <Stack align="center" gap="sm" inlineSize={240}>
-      {children}
-    </Stack>
-  ),
+  args: { align: "center", inlineSize: 240 },
 });
 
 /** `justify` distributes children along the main axis. */
 export const SpaceBetween = meta.story({
-  render: () => (
-    <Stack row justify="space-between" gap="sm" inlineSize={480}>
-      {children}
-    </Stack>
-  ),
+  args: { row: true, justify: "space-between", inlineSize: 480 },
 });
 
 /**
@@ -154,15 +147,14 @@ export const SpaceBetween = meta.story({
  * (48rem) up.
  */
 export const ResponsiveDirection = meta.story({
-  render: () => (
-    <Stack md:direction="row" gap="sm">
-      {children}
-    </Stack>
-  ),
+  args: { "md:direction": "row" },
 });
 
 /** With `asChild`, the stack styles its only child instead of rendering a `div`. */
 export const AsChild = meta.story({
+  // Fixed JSX, not args: with `asChild`, `children` must be the one element to
+  // style, which the args type can't express. `Default` toggles it in Controls.
+  parameters: { controls: { disable: true } },
   render: () => (
     <Stack asChild gap="sm">
       <section>{children}</section>
